@@ -713,7 +713,10 @@ html.emoji #v-keuangan .hero .delta,html.emoji #fSisa{padding-right:64px}
       </div>
         <h3>Cuti tahunan</h3>
         <div class="field"><label for="cutiQuota">Jatah cuti per tahun</label><input type="text" inputmode="decimal" id="cutiQuota" autocomplete="off" placeholder="12"><small>Hari. Hanya Cuti yang memotong jatah ini.</small></div>
-        <button class="btn ghost" type="button" id="cbMark">Tandai cuti bersama sebagai cuti</button>
+        <div class="field"><span class="lab" id="cbLab">Cuti bersama di tempat kerjaku</span>
+          <div class="seg" role="radiogroup" aria-labelledby="cbLab"><label><input type="radio" name="cbmode" value="libur">Libur, tidak potong cuti</label><label><input type="radio" name="cbmode" value="potong">Memotong cuti</label></div>
+          <small id="cbNote"></small></div>
+        <button class="btn ghost" type="button" id="cbMark" hidden>Tandai cuti bersama sebagai cuti</button>
         <p class="note" id="cbMsg" role="status"></p>
       </div>
       <div class="sp" id="sp-pajak" data-title="Pajak &amp; BPJS">
@@ -801,7 +804,7 @@ html.emoji #v-keuangan .hero .delta,html.emoji #fSisa{padding-right:64px}
       <p>Dasar: UU 27/2026 tentang Pelindungan Ketenagakerjaan (Pasal 116 dan 125), sama dengan PP 35/2021. PPh 21 memakai tarif efektif rata-rata (TER) PP 58/2023; uang makan ikut dihitung sebagai penghasilan kena pajak. Masa pajak Desember dihitung ulang setahun oleh perusahaan, jadi PPh bulan itu bisa berbeda.</p>
       <p><b>Cuti &amp; izin</b>: hanya Cuti yang memotong jatah cuti tahunan; setengah hari dihitung 0,5. Sakit, izin, dan lainnya hanya dicatat, tidak mengubah gaji.</p>
       <p><b>Keuangan</b>: uang masuk tiap periode keuangan (bawaan tanggal 17 sampai 16) adalah gaji bersih periode gaji yang sudah selesai dan cair, ditambah sisa uang periode keuangan sebelumnya. Lembur yang masih berjalan belum dihitung.</p>
-      <p id="holRule">Tanggal merah dan cuti bersama: SKB 3 Menteri untuk 2026 dan 2027. Cuti bersama dihitung sebagai hari kerja biasa karena bagian dari cuti tahunan. Ubah ke Libur kalau perusahaanmu meliburkannya.</p>
+      <p id="holRule">Tanggal merah dan cuti bersama: SKB 3 Menteri untuk 2026 dan 2027. Cuti bersama dihitung sebagai hari libur dan tidak memotong cuti tahunan.</p>
       <p>Hasil ini perkiraan. Slip resmi perusahaan bisa berbeda karena aturan internal, pembulatan, atau komponen lain.</p>
       <p id="appVer"></p></div>
       </div>
@@ -939,6 +942,7 @@ const thousands = (n) => String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(
 const rpRaw = (n) => (Math.round(n) < 0 ? "\u2212" : "") + "Rp" + thousands(n);
 const fmtH = (h) => String(Math.round(h * 100) / 100).replace(".", ",");
 const fmtPct = (r) => String(r).replace(".", ",") + "%";
+let CB_LIBUR = true;
 let START_DAY = 13;
 function setStartDay(n) {
   n = Math.round(+n);
@@ -1051,7 +1055,7 @@ function dayMeta(d, s, p) {
   const key = keyOf(d), dow = d.getDay(), hol = HOLIDAYS[key] || null;
   const pola = +s.pola;
   const rest = pola === 5 ? dow === 0 || dow === 6 : dow === 0;
-  const auto = rest || hol && hol[0] === "n" ? "libur" : "kerja";
+  const auto = rest || hol && (hol[0] === "n" || CB_LIBUR && hol[0] === "c") ? "libur" : "kerja";
   const type = p.types && p.types[key] || auto;
   return { key, dow, hol, rest, auto, type, overridden: type !== auto };
 }
@@ -1175,7 +1179,7 @@ function compute(s, p, days) {
 }
 const IS_APK = false;
 const IS_DEVICE = true;
-const APP_VERSION = "2.4.1 (iPhone)";
+const APP_VERSION = "2.4.2 (iPhone)";
 const IS_PREVIEW = false;
 const SEED = null;
 const PAY_KEYS = ["mode", "gajiPokok", "tunjTetap", "upahHarian", "pola", "ptkp", "kes", "jht", "jp", "jkk", "premiDiBruto", "capKes", "capJP", "uangMakan", "makanMinJam"];
@@ -2384,6 +2388,7 @@ async function restoreBackup(o) {
   saveSettings();
   PERIODS = SET.periods;
   setStartDay(SET.startDay);
+  CB_LIBUR = SET.cbLibur !== false;
   migrateOld();
   migrateX();
   curYm = ymFor(/* @__PURE__ */ new Date());
@@ -2422,6 +2427,7 @@ async function resetAll() {
   saveSettings();
   PERIODS = SET.periods;
   setStartDay(SET.startDay);
+  CB_LIBUR = SET.cbLibur !== false;
   curYm = ymFor(/* @__PURE__ */ new Date());
   curYear = pmYear = +curYm.slice(0, 4);
   applyTheme();
@@ -2859,6 +2865,7 @@ async function connect() {
     } else lsSet("settings", SET);
     PERIODS = SET.periods;
     setStartDay(SET.startDay);
+    CB_LIBUR = SET.cbLibur !== false;
     migrateOld();
     migrateX();
     applyTheme();
@@ -2986,7 +2993,7 @@ function renderAturRows() {
   put("rsGaji", pay ? (harian ? "Harian \xB7 " + rp(pay) + "/hari" : "Bulanan \xB7 " + rp(pay)) + " \xB7 " + S.pola + " hari kerja" + (nh > 1 ? " \xB7 " + nh + " riwayat gaji" : "") : "Belum diisi \xB7 ketuk untuk mengisi");
   const n = SET.startDay, e = n === 1 ? 31 : n - 1;
   put("rsPeriode", "Bawaan tgl " + n + (n === 1 ? " \u2013 akhir bulan" : " \u2013 " + e) + " \xB7 bisa beda tiap bulan");
-  put("rsLembur", "Uang makan " + (+S.uangMakan ? rp(S.uangMakan) : "tidak ada") + " \xB7 jatah cuti " + fmtH(cutiQuota()) + " hari");
+  put("rsLembur", "Uang makan " + (+S.uangMakan ? rp(S.uangMakan) : "tidak ada") + " \xB7 cuti " + fmtH(cutiQuota()) + " hari \xB7 cuti bersama " + (SET.cbLibur !== false ? "libur" : "potong cuti"));
   const bp = [S.kes && "Kesehatan", S.jht && "JHT", S.jp && "JP"].filter(Boolean);
   put("rsPajak", S.ptkp + " \xB7 " + (bp.length ? "BPJS " + bp.join(", ") : "tanpa BPJS"));
   const p = payday();
@@ -3003,6 +3010,13 @@ function fillExtra() {
   if (document.activeElement !== $("cutiQuota")) $("cutiQuota").value = fmtH(cutiQuota());
   if (document.activeElement !== $("payday")) $("payday").value = String(payday());
   $("finCarry").checked = SET.fin.carry !== false;
+  document.querySelectorAll("input[name=cbmode]").forEach((r) => {
+    r.checked = r.value === "libur" === (SET.cbLibur !== false);
+  });
+  $("cbMark").hidden = SET.cbLibur !== false;
+  $("cbNote").textContent = SET.cbLibur !== false ? "Cuti bersama dihitung hari libur: tidak memotong jatah cuti, dan kalau masuk kerja dihitung lembur hari libur." : "Cuti bersama dihitung hari kerja biasa. Kalau kamu tidak masuk, tandai sebagai cuti supaya memotong jatah.";
+  const hr = $("holRule");
+  if (hr) hr.textContent = "Tanggal merah dan cuti bersama: SKB 3 Menteri untuk 2026 dan 2027. " + (SET.cbLibur !== false ? "Cuti bersama dihitung sebagai hari libur dan tidak memotong cuti tahunan (bisa diubah di Pengaturan \u2192 Uang makan & cuti). " : "Cuti bersama dihitung sebagai hari kerja biasa karena memotong cuti tahunan. ") + "Tombol Hari kerja / Libur di tiap tanggal tetap bisa dipakai kalau jadwal perusahaanmu beda.";
   const p = payday();
   $("paydayNote").textContent = "Periode keuangan jadi tanggal " + p + " sampai " + (p === 1 ? "akhir bulan" : p - 1 + " bulan berikutnya") + ". Gaji yang dipakai adalah gaji periode yang sudah selesai sebelum tanggal ini. Maksimal 28.";
 }
@@ -3056,6 +3070,18 @@ function bindExtra() {
   cq.onblur = () => {
     cq.value = fmtH(cutiQuota());
   };
+  document.querySelectorAll("input[name=cbmode]").forEach((r) => r.onchange = () => {
+    if (!r.checked) return;
+    SET.cbLibur = r.value === "libur";
+    CB_LIBUR = SET.cbLibur;
+    saveSettings();
+    syncSeg();
+    $("cbMsg").textContent = "";
+    fillExtra();
+    update();
+    renderSheet();
+    renderAturRows();
+  });
   $("cbMark").onclick = () => {
     const Y = ymParse(curYm)[0];
     let n = 0;
@@ -3646,6 +3672,7 @@ function renderPreviewBar() {
     saveSettings();
     PERIODS = SET.periods;
     setStartDay(SET.startDay);
+    CB_LIBUR = SET.cbLibur !== false;
     curYm = ymFor(/* @__PURE__ */ new Date());
     curYear = pmYear = +curYm.slice(0, 4);
     curF = gF = finYmOf(/* @__PURE__ */ new Date());
@@ -4098,6 +4125,7 @@ function boot() {
   if (IS_DEVICE) showLock();
   PERIODS = SET.periods;
   setStartDay(SET.startDay);
+  CB_LIBUR = SET.cbLibur !== false;
   migrateOld();
   migrateX();
   curYm = ymFor(/* @__PURE__ */ new Date());
