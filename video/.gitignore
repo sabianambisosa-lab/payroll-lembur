@@ -1,3 +1,4 @@
 engine/node_modules/
 assets/fonts/
 proyek/*/build/
+__pycache__/

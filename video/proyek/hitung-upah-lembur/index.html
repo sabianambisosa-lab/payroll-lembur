@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+  Style: Chibi Stiker. Dibawakan tokoh utama (video/karakter/tokoh-utama).
+  Isi video: video.js (window.VIDEO). Opsional: timing.js (window.TIMING) dari engine/selaraskan.cjs.
+  Path aset relatif ../../ sehingga berlaku dari video/styles/<style>/ maupun video/proyek/<slug>/.
+-->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Chibi Stiker</title>
+<style>
+@font-face{font-family:"Nunito";font-weight:600;src:url(../../assets/fonts/Nunito-600.ttf)}
+@font-face{font-family:"Nunito";font-weight:800;src:url(../../assets/fonts/Nunito-800.ttf)}
+:root{--ink:#1F2433;--paper:#FFFDF8;--accent:#3B82F6;--pop:#F59E0B;--love:#EF4444}
+html,body{margin:0;overflow:hidden;background:#FDEDAC}
+body{font-family:"Nunito",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:relative;overflow:hidden;background:#FDEDAC}
+.wash{position:absolute;width:1400px;height:1400px;margin:-700px 0 0 -700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 62%)}
+.vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,0) 55%,rgba(31,36,51,.12) 100%)}
+.fx{position:absolute;inset:0;visibility:hidden}
+.p{position:absolute;left:0;top:0}
+.cardpos{position:absolute}
+/* tokoh berdiri bebas (PNG potongan tanpa latar), menempel di tepi bawah layar; tanpa kartu/kotak */
+.cardacc,.cardbob,.card{position:absolute;inset:0;transform-origin:50% 100%}
+.face{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.area{position:absolute}
+.panel{position:absolute;inset:0;display:flex;visibility:hidden}
+.v .panel{flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:58px}
+.h .panel{flex-direction:column;justify-content:center;align-items:flex-start;padding-left:64px}
+.panel,.bubble{box-sizing:border-box}
+.bubble{position:relative;max-width:100%;background:var(--paper);border:7px solid var(--ink);border-radius:58px;
+  padding:.62em .85em;font-weight:800;font-size:var(--fs);line-height:1.22;box-shadow:0 16px 0 rgba(31,36,51,.13)}
+.v .bubble{text-align:center}
+.tail{position:absolute;width:80px;height:60px;overflow:visible}
+.v .tail{left:calc(50% - 40px);top:calc(100% - 3px)}
+.h .tail{left:-67px;top:calc(50% - 30px);transform:rotate(90deg)}
+.w{display:inline-block;white-space:nowrap}
+.hl{color:var(--accent)}
+.stk{font-weight:800;line-height:1.02;letter-spacing:-.01em}
+.stk .hl{color:var(--pop)}
+.label{align-self:center;background:var(--accent);color:#fff;font-weight:800;font-size:.32em;
+  letter-spacing:.06em;text-transform:uppercase;padding:.35em .9em;border-radius:999px;margin-bottom:.5em;
+  box-shadow:0 8px 0 rgba(31,36,51,.15)}
+.h .label{align-self:flex-start}
+.num{font-weight:800;font-size:var(--num);line-height:1;color:var(--pop);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cap{font-size:.92em}
+.list{text-align:left;display:flex;flex-direction:column;gap:.38em;margin-top:.15em}
+.lt{margin-bottom:.1em}
+.li{display:flex;align-items:center;gap:.5em}
+.badge{flex:none;width:1.45em;height:1.45em;border-radius:50%;background:var(--accent);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-size:.8em}
+.pill{display:inline-block;margin-top:.55em;background:var(--accent);color:#fff;padding:.42em 1.1em;border-radius:999px;
+  font-size:.82em;box-shadow:0 8px 0 rgba(31,36,51,.18)}
+</style>
+<script src="../../engine/node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../karakter/tokoh-utama/ekspresi.js"></script>
+<script src="../../karakter/tokoh-utama/potongan.js"></script>
+<script src="video.js"></script>
+<script src="timing.js"></script>
+</head>
+<body>
+<div id="stage"><div class="wash a"></div><div class="wash b"></div><div class="vignette"></div></div>
+<script>
+(() => {
+const V = window.VIDEO, EK = window.EKSPRESI || {}, TM = window.TIMING, SKALA = window.POTONGAN || {};
+const KAR = '../../karakter/tokoh-utama/potongan/';   // hasil sumber/potong-latar.py
+// Tata letak per format: tokoh (x, s = sisi gambar persegi; menempel di tepi bawah layar) & area panel
+// (balon kata dsb.). v = vertikal, h = horizontal. Isi gambar potongan berakhir di 96% tingginya
+// (bawahnya memudar), jadi gambar diletakkan agar titik itu 10px di bawah layar: tidak ada garis potong.
+const LAYOUT = {
+  '9:16': { W: 1080, H: 1920, mode: 'v', card: { x: 60, s: 960 }, area: { x: 70, y: 250, w: 940, h: 810 }, fs: 68, num: 190, stk: 132 },
+  '16:9': { W: 1920, H: 1080, mode: 'h', card: { x: 30, s: 860 }, area: { x: 900, y: 90, w: 940, h: 900 }, fs: 66, num: 190, stk: 132 },
+  '1:1':  { W: 1080, H: 1080, mode: 'v', card: { x: 240, s: 600 }, area: { x: 60, y: 60, w: 960, h: 470 }, fs: 54, num: 150, stk: 104 },
+};
+const L = LAYOUT[V.format || '9:16'], W = L.W, H = L.H, C = L.card, A = L.area;
+C.y = H + 10 - .96 * C.s;
+const stage = document.getElementById('stage');
+window.SIZE = { w: W, h: H };
+document.body.className = L.mode;
+Object.assign(stage.style, { width: W + 'px', height: H + 'px' });
+stage.style.setProperty('--fs', L.fs + 'px'); stage.style.setProperty('--num', L.num + 'px');
+const errors = [];
+const el = (tag, c, html) => { const e = document.createElement(tag); if (c) e.className = c; if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const hitung = s => (s || '').replace(/\*/g, '').split(/\s+/).filter(Boolean).length;
+function kata(txt) {               // "biasa *disorot* biasa\nbaris baru" -> span per kata
+  let on = false;
+  return String(txt || '').split('\n').map(line => line.split(/\s+/).filter(Boolean).map(tok => {
+    const buka = tok.startsWith('*'), isi = buka ? tok.slice(1) : tok, hl = on || buka;
+    on = hl && !isi.includes('*');
+    return `<span class="w${hl ? ' hl' : ''}">${esc(isi.replace(/\*/g, ''))}</span>`;
+  }).join(' ')).join('<br>');
+}
+function outline(px, color, drop) {   // garis tepi tebal gaya label stiker (text-shadow melingkar)
+  const s = [];
+  for (let a = 0; a < 360; a += 15) s.push(`${(px * Math.cos(a * Math.PI / 180)).toFixed(1)}px ${(px * Math.sin(a * Math.PI / 180)).toFixed(1)}px 0 ${color}`);
+  if (drop) s.push(`0 ${px + 8}px 0 rgba(31,36,51,.18)`);
+  return s.join(',');
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const SVG = {
+  kilau: '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#FACC15"/></svg>',
+  hati: '<svg viewBox="0 0 24 22" width="100%" height="100%"><path d="M12 21C5 15 1 11 1 6.5A5.5 5.5 0 0 1 12 4A5.5 5.5 0 0 1 23 6.5C23 11 19 15 12 21Z" fill="#EF4444"/></svg>',
+  marah: '<svg viewBox="0 0 30 30" width="100%" height="100%"><path d="M3 11Q11 11 11 3M19 3Q19 11 27 11M27 19Q19 19 19 27M11 27Q11 19 3 19" stroke="#E11D48" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>',
+  ekor: '<svg class="tail" viewBox="0 0 80 60"><path d="M6 0C26 18 30 38 22 58C44 40 60 20 74 0" fill="#FFFDF8" stroke="#1F2433" stroke-width="7" stroke-linejoin="round"/><rect x="10" y="-2" width="60" height="11" fill="#FFFDF8"/></svg>',
+};
+
+// ---------- latar & kartu tokoh ----------
+const fxLayer = el('div'); stage.append(fxLayer);
+const cardpos = el('div', 'cardpos'), acc = el('div', 'cardacc'), bob = el('div', 'cardbob'), card = el('div', 'card');
+Object.assign(cardpos.style, { left: C.x + 'px', top: C.y + 'px', width: C.s + 'px', height: C.s + 'px' });
+bob.append(card); acc.append(bob); cardpos.append(acc); stage.append(cardpos);
+const area = el('div', 'area'); Object.assign(area.style, { left: A.x + 'px', top: A.y + 'px', width: A.w + 'px', height: A.h + 'px' });
+stage.append(area);
+const faces = {};
+for (const a of V.adegan) {
+  if (!EK[a.ekspresi]) { errors.push(`ekspresi "${a.ekspresi}" tidak ada di video/karakter/tokoh-utama/ekspresi.json`); continue; }
+  if (!faces[a.ekspresi]) { const im = el('img', 'face'); im.src = KAR + a.ekspresi + '.png'; card.append(im); faces[a.ekspresi] = im;
+    // samakan ukuran kepala antar-ekspresi (stiker asli dibingkai berbeda); poros = dasar isi gambar (96%)
+    gsap.set(im, { scale: SKALA[a.ekspresi] || 1, transformOrigin: '50% 96%' }); }
+}
+
+// ---------- suasana per ekspresi: efek partikel + aksen gerak kartu ----------
+const SUASANA = { cinta: 'cinta', gemas: 'cinta', tersipu: 'cinta', marah: 'marah', mengamuk: 'marah', kesal: 'marah',
+  sedih: 'sedih', pasrah: 'sedih', menangis: 'sedih', cemas: 'sedih', takut: 'sedih', lelah: 'sedih',
+  terkejut: 'kejut', syok: 'kejut', bingung: 'tanya', berpikir: 'tanya', menjelaskan: 'jelas' };
+const suasana = n => SUASANA[n] || ({ positif: 'ceria', kejutan: 'kejut', penjelasan: 'jelas' }[(EK[n] || {}).kelompok] || 'netral');
+const cx = C.x + C.s / 2, cy = C.y + C.s * .42, HR = C.s * .36;   // pusat & jari-jari kira-kira kepala tokoh
+function sekeliling(r, n, size, rnd) {    // titik-titik melengkung di atas & samping kepala, tidak keluar layar
+  return Array.from({ length: n }, (_, i) => {
+    const ang = -Math.PI / 2 + ((n > 1 ? i / (n - 1) : .5) - .5) * Math.PI * 1.35 + (rnd() - .5) * .25, rad = HR * (r + rnd() * .3);
+    return { x: clamp(cx + Math.cos(ang) * rad, size, W - size), y: clamp(cy + Math.sin(ang) * rad, size, H - size) };
+  });
+}
+function efek(m, tl, t, d, i) {
+  const rnd = rng(1000 + i * 77), layer = el('div', 'fx'); fxLayer.append(layer);
+  tl.set(layer, { visibility: 'visible' }, t).set(layer, { visibility: 'hidden' }, t + d);
+  const put = (html, x, y, s) => { const p = el('div', 'p', html); Object.assign(p.style, { width: s + 'px', height: s + 'px' });
+    gsap.set(p, { x: x - s / 2, y: y - s / 2 }); layer.append(p); return p; };
+  if (m === 'ceria' || m === 'jelas') {
+    const n = m === 'ceria' ? 7 : 3;
+    sekeliling(1.2, n, 60, rnd).forEach((q, k) => { const s = 44 + rnd() * 40, p = put(SVG.kilau, q.x, q.y, s);
+      tl.from(p, { scale: 0, rotation: -90, duration: .45, ease: 'back.out(2.5)' }, t + .1 + k * .05)
+        .to(p, { scale: .65, duration: .5, yoyo: true, repeat: Math.max(1, Math.floor((d - 1) / .5)), ease: 'sine.inOut' }, t + .6)
+        .to(p, { scale: 0, duration: .2 }, t + d - .25); });
+  } else if (m === 'cinta') {
+    sekeliling(1.2, 6, 60, rnd).forEach((q, k) => { const s = 46 + rnd() * 30, p = put(SVG.hati, q.x, q.y, s);
+      tl.from(p, { scale: 0, duration: .4, ease: 'back.out(2.5)' }, t + .1 + k * .07)
+        .to(p, { y: `-=${70 + rnd() * 50}`, duration: d - .2, ease: 'sine.out' }, t + .1)
+        .to(p, { autoAlpha: 0, duration: .25 }, t + d - .3); });
+  } else if (m === 'marah') {
+    [[.8, -.85], [-.9, -.6], [1.05, -.1]].forEach(([fx, fy], k) => { const s = 92, p = put(SVG.marah, clamp(cx + fx * HR, 50, W - 50), clamp(cy + fy * HR, 50, H - 50), s);
+      tl.from(p, { scale: 0, duration: .3, ease: 'back.out(3)' }, t + .1 + k * .08)
+        .to(p, { scale: 1.2, duration: .22, yoyo: true, repeat: Math.max(1, Math.floor((d - .8) / .22)), ease: 'sine.inOut' }, t + .5)
+        .to(p, { scale: 0, duration: .2 }, t + d - .25); });
+  } else if (m === 'sedih') {
+    for (let k = 0; k < 16; k++) { const p = el('div', 'p'); Object.assign(p.style, { width: '7px', height: 90 + rnd() * 90 + 'px', borderRadius: '4px', background: 'rgba(60,80,150,.30)' });
+      layer.append(p); const x = rnd() * W, dur = .8 + rnd() * .4;
+      tl.fromTo(p, { x, y: -260 }, { y: H + 60, duration: dur, ease: 'none', repeat: Math.max(0, Math.floor(d / dur) - 1) }, t + rnd() * .6); }
+  } else if (m === 'kejut') {
+    const s = HR * 3.2, lines = Array.from({ length: 14 }, (_, k) => { const a = k / 14 * Math.PI * 2 + .1, r0 = .37, r1 = .49;
+      return `<line x1="${50 + Math.cos(a) * r0 * 100}" y1="${50 + Math.sin(a) * r0 * 100}" x2="${50 + Math.cos(a) * r1 * 100}" y2="${50 + Math.sin(a) * r1 * 100}"/>`; }).join('');
+    const p = put(`<svg viewBox="0 0 100 100" width="100%" height="100%" stroke="#1F2433" stroke-width="1.3" stroke-linecap="round">${lines}</svg>`, cx, cy, s);
+    tl.fromTo(p, { scale: .75, autoAlpha: 0 }, { scale: 1.05, autoAlpha: 1, duration: .25, ease: 'back.out(3)' }, t + .08)
+      .to(p, { autoAlpha: 0, scale: 1.15, duration: .35 }, t + Math.min(d - .3, 1.1));
+  } else if (m === 'tanya') {
+    [[-.62, -.38, '#3B82F6'], [.6, -.42, '#F59E0B']].forEach(([fx, fy, col], k) => {
+      const p = put(`<div style="font:800 130px Nunito;color:${col};text-shadow:${outline(7, '#fff')};line-height:1;text-align:center">?</div>`, clamp(cx + fx * HR * 1.6, 80, W - 80), clamp(cy + fy * HR * 1.6, 80, H - 80), 130);
+      tl.from(p, { scale: 0, rotation: -30, duration: .45, ease: 'back.out(2.5)' }, t + .15 + k * .12)
+        .to(p, { rotation: 12, duration: .5, yoyo: true, repeat: Math.max(1, Math.floor((d - 1) / .5)), ease: 'sine.inOut' }, t + .6)
+        .to(p, { scale: 0, duration: .2 }, t + d - .25); });
+  }
+}
+function aksen(m, tl, t, d) {
+  const back = { x: 0, y: 0, rotation: 0, scale: 1, duration: .22, ease: 'power2.out' };
+  // setiap tween aksen WAJIB diberi posisi waktu: .to() berantai tanpa posisi ditaruh GSAP di akhir timeline
+  if (m === 'ceria') tl.to(acc, { y: -46, duration: .18, ease: 'power2.out' }, t + .1).to(acc, { y: 0, duration: .45, ease: 'bounce.out' }, t + .28);
+  else if (m === 'cinta') tl.to(acc, { y: -24, duration: .2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, t + .1);
+  else if (m === 'marah') tl.to(acc, { x: 7, duration: .05, yoyo: true, repeat: 11, ease: 'none' }, t + .1).to(acc, { x: 0, duration: .05 }, t + .7);
+  else if (m === 'sedih') tl.to(acc, { y: 28, duration: .6, ease: 'power2.out' }, t + .1).to(acc, back, t + d - .22);
+  else if (m === 'kejut') tl.to(acc, { x: 13, duration: .04, yoyo: true, repeat: 7, ease: 'none' }, t + .08)
+    .to(acc, { x: 0, scale: 1.06, duration: .25, ease: 'back.out(3)' }, t + .4).to(acc, back, t + d - .22);
+  else if (m === 'tanya') tl.to(acc, { rotation: -4, duration: .35, ease: 'back.out(2)' }, t + .1).to(acc, back, t + d - .22);
+  else if (m === 'jelas') tl.to(acc, L.mode === 'h' ? { rotation: 3, x: 14, duration: .35 } : { y: -14, duration: .35 }, t + .1).to(acc, back, t + d - .22);
+  else tl.to(acc, { y: 12, duration: .16, yoyo: true, repeat: 1, ease: 'sine.inOut' }, t + .12);
+}
+
+// ---------- panel per tipe adegan ----------
+function bubble(html) { const p = el('div', 'panel'), b = el('div', 'bubble', html); b.insertAdjacentHTML('beforeend', SVG.ekor); p.append(b); return { p, box: b }; }
+function popIn(tl, box, t) { tl.from(box, { scale: 0, duration: .38, ease: 'back.out(2)', transformOrigin: L.mode === 'v' ? '50% 115%' : '-10% 50%' }, t); }
+function wordsIn(tl, nodes, t) { if (nodes.length) tl.from(nodes, { scale: .4, autoAlpha: 0, duration: .3, ease: 'back.out(2.5)', stagger: Math.min(.045, .8 / nodes.length) }, t); }
+const STK = s => `font-size:${s}px;text-shadow:${outline(Math.round(s * .085), '#fff', true)}`;
+const BUILD = {
+  bicara(a) { const { p, box } = bubble(kata(a.teks));
+    return { p, box, anim: (tl, t) => { popIn(tl, box, t); wordsIn(tl, box.querySelectorAll('.w'), t + .18); } }; },
+  reaksi(a) { const p = el('div', 'panel'), box = el('div', 'stk', kata(a.teks)); box.style.cssText = STK(L.stk * 1.3) + ';transform:rotate(-5deg);text-align:center';
+    p.append(box);
+    return { p, box, anim: (tl, t) => { tl.from(box, { scale: 0, rotation: -25, duration: .6, ease: 'elastic.out(1,.55)' }, t); } }; },
+  judul(a) { const p = el('div', 'panel'), box = el('div', '');
+    // ukuran huruf di pembungkus (label & judul pakai em) supaya fit() bisa mengecilkan keduanya
+    box.style.cssText = `display:flex;flex-direction:column;font-size:${L.stk}px;text-align:` + (L.mode === 'v' ? 'center' : 'left');
+    if (a.label) box.append(el('div', 'label', esc(a.label)));
+    const t = el('div', 'stk', kata(a.teks)); t.style.textShadow = outline(Math.round(L.stk * .085), '#fff', true); box.append(t); p.append(box);
+    return { p, box, anim: (tl, t0) => { tl.from(box.querySelector('.label'), { y: 30, autoAlpha: 0, duration: .4, ease: 'back.out(2)' }, t0);
+      wordsIn(tl, t.querySelectorAll('.w'), t0 + .15); } }; },
+  angka(a) { const { p, box } = bubble(`<div class="num stk"></div><div class="cap">${kata(a.teks)}</div>`);
+    const num = box.querySelector('.num'); num.style.textShadow = outline(9, '#fff') + ',0 0 0 #000';
+    const dec = a.desimal ?? (String(a.angka).split('.')[1] || '').length;
+    const f = new Intl.NumberFormat('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const tulis = v => { num.textContent = (a.awalan || '') + f.format(v) + (a.akhiran || ''); };
+    tulis(a.angka);   // ukur dengan nilai akhir (fit), lalu mulai dari 0 di dalam animasi
+    return { p, box, anim: (tl, t) => { popIn(tl, box, t); const o = { v: 0 };
+      tl.call(() => tulis(0), null, t - .1).from(num, { scale: .5, duration: .45, ease: 'back.out(2.5)' }, t + .15)
+        .to(o, { v: a.angka, duration: 1.1, ease: 'power2.out', onUpdate: () => tulis(o.v) }, t + .15);
+      wordsIn(tl, box.querySelectorAll('.cap .w'), t + .5); } }; },
+  daftar(a) { const items = a.item.map((x, k) => `<div class="li"><span class="badge">${k + 1}</span><span>${esc(x.replace(/\*/g, ''))}</span></div>`).join('');
+    const { p, box } = bubble(`${a.judul ? `<div class="lt">${kata(a.judul)}</div>` : ''}<div class="list">${items}</div>`);
+    box.style.textAlign = 'left';
+    return { p, box, anim: (tl, t, d) => { popIn(tl, box, t); wordsIn(tl, box.querySelectorAll('.lt .w'), t + .15);
+      // tiap poin muncul sebanding posisi katanya di adegan, jadi pas dengan saat diucapkan voice-over
+      const nk = a.item.map(hitung), W = hitung(a.judul) + nk.reduce((x, y) => x + y, 0);
+      let cum = hitung(a.judul);
+      box.querySelectorAll('.li').forEach((li, k) => {
+        const at = clamp(t + .2 + (d - 1) * cum / W, t + .45 + k * .35, Math.max(t + .45 + k * .35, t + d - 1)); cum += nk[k];
+        tl.from(li.children[0], { scale: 0, duration: .35, ease: 'back.out(3)' }, at).from(li.children[1], { x: -30, autoAlpha: 0, duration: .35, ease: 'power3.out' }, at + .05); }); } }; },
+  cta(a) { const { p, box } = bubble(`<div>${kata(a.teks)}</div>${a.tombol ? `<div class="pill">${esc(a.tombol)}</div>` : ''}`);
+    return { p, box, anim: (tl, t) => { popIn(tl, box, t); wordsIn(tl, box.querySelectorAll('.w'), t + .18);
+      const pill = box.querySelector('.pill');
+      if (pill) tl.from(pill, { scale: 0, duration: .45, ease: 'back.out(2.5)' }, t + .6).to(pill, { scale: 1.07, duration: .3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, t + 1.2);
+      tl.to(acc, { rotation: 4, duration: .16, yoyo: true, repeat: 3, ease: 'sine.inOut' }, t + .3); } }; },
+};
+const DURASI = {
+  bicara: a => clamp(1.0 + .40 * hitung(a.teks), 2.2, 7),
+  reaksi: a => Math.max(1.6, 1.0 + .40 * hitung(a.teks)),
+  judul:  a => Math.max(2.6, 1.4 + .38 * hitung((a.label || '') + ' ' + a.teks)),
+  angka:  a => Math.max(3.0, 2.0 + .38 * hitung(a.teks)),
+  daftar: a => Math.max(3.0, 1.0 + .38 * hitung(a.judul) + a.item.reduce((s, x) => s + .55 + .38 * hitung(x), 0)),
+  cta:    a => Math.max(3.2, 1.8 + .40 * hitung(a.teks + ' ' + (a.tombol || ''))),
+};
+
+// ---------- auto-fit: kecilkan huruf panel sampai muat di area (min 55%) ----------
+function fit(p, box, no) {
+  const maxW = A.w - (L.mode === 'h' ? 64 : 0);   // mode h: 64px kiri untuk ekor balon (padding panel)
+  const over = () => box.offsetHeight > A.h - (L.mode === 'v' ? 64 : 8) || box.offsetWidth > maxW + 1
+    || [...box.querySelectorAll('.w,.num,.li,.pill')].some(e => e.offsetWidth > maxW);
+  const base = parseFloat(getComputedStyle(box).fontSize); let f = base;
+  while (over() && f > base * .55) {
+    f *= .94; box.style.fontSize = f + 'px';
+    for (const e of [box, ...box.querySelectorAll('.stk')])   // garis tepi putih ikut mengecil
+      if (e.classList.contains('stk') && !e.classList.contains('num')) e.style.textShadow = outline(Math.round(parseFloat(getComputedStyle(e).fontSize) * .085), '#fff', true);
+  }
+  if (over()) errors.push(`adegan ${no}: teks tidak muat walau sudah dikecilkan, pecah jadi 2 adegan`);
+}
+
+function build() {
+  const tl = gsap.timeline({ paused: true }), PLAN = [], N = V.adegan.length;
+  const pakaiTiming = TM && Array.isArray(TM.durasi) && TM.durasi.length === N;
+  if (TM && !pakaiTiming) errors.push(`timing.js punya ${TM.durasi.length} durasi tapi video.js punya ${N} adegan: jalankan ulang selaraskan.cjs`);
+  const raw = pakaiTiming ? TM.durasi : V.adegan.map(a => +(a.dur || (DURASI[a.tipe] ? DURASI[a.tipe](a) : 3)));
+  const total0 = raw.reduce((x, y) => x + y, 0);
+  const target = window.VO_DUR ? window.VO_DUR + .6 : +V.target || 0, k = target ? target / total0 : 1;
+  if (!window.VO_DUR && !pakaiTiming && k < .7) errors.push(`target ${V.target} dtk terlalu pendek: teks butuh ±${Math.ceil(total0 * .7)} dtk agar terbaca`);
+  let t = 0, prev = null;
+  gsap.set([card, acc, bob], { transformOrigin: '50% 100%' });   // semua gerak tokoh berporos di kaki
+  tl.fromTo(card, { scale: .6, y: 320, autoAlpha: 0 }, { scale: 1, y: 0, autoAlpha: 1, duration: .6, ease: 'back.out(1.7)' }, 0);
+  V.adegan.forEach((a, i) => {
+    const d = raw[i] * k;
+    if (!BUILD[a.tipe]) { errors.push(`adegan ${i + 1}: tipe "${a.tipe}" tidak dikenal`); t += d; return; }
+    const face = faces[a.ekspresi], m = suasana(a.ekspresi);
+    if (face && a.ekspresi !== prev) {
+      if (prev) { tl.to(card, { scaleX: 1.06, scaleY: .9, duration: .1, ease: 'power2.in' }, t).set(faces[prev], { opacity: 0 }, t + .1).set(face, { opacity: 1 }, t + .1)
+        .fromTo(card, { scaleX: 1.06, scaleY: .9 }, { scaleX: 1, scaleY: 1, duration: .5, ease: 'elastic.out(1,.45)', immediateRender: false }, t + .1); }
+      else tl.set(face, { opacity: 1 }, 0);
+      tl.to(stage, { backgroundColor: EK[a.ekspresi].warna, duration: i ? .45 : 0, ease: 'sine.inOut' }, t);
+    }
+    prev = a.ekspresi || prev;
+    efek(m, tl, t, d, i); aksen(m, tl, t, d);
+    const sc = BUILD[a.tipe](a); area.append(sc.p); fit(sc.p, sc.box, i + 1);
+    tl.set(sc.p, { visibility: 'visible' }, t);
+    sc.anim(tl, t + .12, d);
+    tl.to(sc.p, { autoAlpha: 0, scale: .9, duration: .25, ease: 'power2.in', transformOrigin: L.mode === 'v' ? '50% 100%' : '0% 50%' }, t + d - .27);
+    PLAN.push({ no: i + 1, tipe: a.tipe, mulai: t, durasi: d, kata: hitung([a.label, a.teks, a.judul, ...(a.item || []), a.tombol].filter(Boolean).join(' ')),
+      teks: `[${a.ekspresi}] ` + String(a.teks || a.judul || '').replace(/\*/g, '').replace(/\n/g, ' ') });
+    t += d;
+  });
+  // gerak diam (bernapas) & latar cat air bergeser pelan sepanjang video
+  tl.fromTo(bob, { y: 0 }, { y: -12, duration: 1.2, ease: 'sine.inOut', yoyo: true, repeat: Math.floor(t / 1.2) }, 0)
+    .fromTo(bob, { rotation: -1.5 }, { rotation: 1.5, duration: 1.7, ease: 'sine.inOut', yoyo: true, repeat: Math.floor(t / 1.7) }, 0)
+    .fromTo('.wash.a', { left: W * .2, top: H * .15 }, { left: W * .75, top: H * .4, duration: t, ease: 'sine.inOut' }, 0)
+    .fromTo('.wash.b', { left: W * .85, top: H * .85 }, { left: W * .3, top: H * .6, duration: t, ease: 'sine.inOut' }, 0);
+  window.DUR = t; window.PLAN = PLAN;
+  window.seek = x => { tl.seek(x, false); };   // JANGAN return timeline: Playwright macet menserialisasinya
+  tl.seek(0, false);
+}
+
+window.CHECK = () => {
+  const faces_ = [...document.fonts].filter(f => f.family.replace(/"/g, '') === 'Nunito');
+  if (!faces_.length || faces_.some(f => f.status !== 'loaded')) errors.push('font Nunito gagal dimuat, jalankan: bash video/engine/setup.sh');
+  for (const [n, im] of Object.entries(faces)) if (!im.complete || !im.naturalWidth) errors.push(`gambar ekspresi ${n} gagal dimuat`);
+  if (!Object.keys(EK).length) errors.push('ekspresi.js tidak termuat');
+  if (!Object.keys(SKALA).length) errors.push('potongan.js tidak termuat: jalankan sumber/potong-latar.py');
+  if (!(window.DUR > 0)) errors.push('durasi 0: VIDEO.adegan kosong?');
+  return errors;
+};
+Promise.all([document.fonts.load('600 40px "Nunito"'), document.fonts.load('800 40px "Nunito"'),
+  ...Object.values(faces).map(im => im.decode().catch(() => {}))])
+  .catch(() => {})
+  .then(() => { build(); window.READY = true; });
+})();
+</script>
+</body>
+</html>

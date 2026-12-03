@@ -7,9 +7,9 @@ mengikuti nada skrip. Gambar tokoh juga menjadi **referensi gaya animasi** (liha
 - **Nama tokoh:** belum ditentukan (folder: `tokoh-utama`)
 - **Penampilan:** chibi gaya anime (kepala besar, ±2 kepala tinggi), rambut hitam tebal disisir ke samping, mata cokelat, kemeja kerja abu-abu kebiruan berkerah dan berkancing.
 - **Sumber:** `sumber/sheet-asli.png` (lembar stiker 6×6 dari pengguna, 1254×1254 px)
-- **Aset siap pakai:** `ekspresi/<nama>.png`, 36 kartu 570×570 px, sudut membulat transparan, tanpa label tulisan
-- **Data:** `ekspresi.json` (nama, label asli, kelompok, kapan dipakai, warna latar kartu)
-- **Katalog bergambar:** `katalog.png`
+- **Aset yang dipakai video:** `potongan/<nama>.png`, 36 tokoh tanpa latar (618×618 px, garis putih tipis mengikuti siluet, bagian bawah badan memudar) + `potongan.js` (skala per ekspresi agar ukuran kepala sama). Katalog: `potongan.png`
+- **Kartu sumber:** `ekspresi/<nama>.png`, 36 kartu 570×570 px berlatar pastel, tanpa label tulisan. Katalog: `katalog.png`
+- **Data:** `ekspresi.json` (nama, label asli, kelompok, kapan dipakai, warna latar kartu) dan salinannya `ekspresi.js` untuk template
 
 ## Daftar ekspresi
 
@@ -67,6 +67,7 @@ mengikuti nada skrip. Gambar tokoh juga menjadi **referensi gaya animasi** (liha
 ## Aturan konsistensi
 
 - Gambar tokoh **tidak diubah**: tidak diberi warna baru, tidak dicerminkan (belahan rambut jadi terbalik), dan tidak digambar ulang dengan AI tanpa persetujuan pengguna.
-- Tokoh tampil sebagai **kartu stiker** (gambar beserta latar pastelnya). Latar kartu tidak bisa dipisahkan karena sumbernya tidak transparan.
-- **Menambah ekspresi:** buat gambar baru dengan gaya yang sama, letakkan dalam lembar 6×6, lalu jalankan `python3 -I video/karakter/tokoh-utama/sumber/bersihkan.py <lembar.png> video/karakter/tokoh-utama`. Daftar `EKSPRESI` dan pengaturan per kartu (`RECT`, `KOLOM`) di skrip itu khusus untuk `sheet-asli.png`, jadi sesuaikan dulu untuk lembar baru.
-- **Versi lebih bagus di masa depan:** kalau pengguna menyediakan gambar ekspresi berlatar transparan dan beresolusi lebih besar, tokoh bisa berdiri bebas di adegan. Simpan di folder `ekspresi/` dengan nama file yang sama, maka template tidak perlu diubah.
+- Tokoh tampil **berdiri bebas tanpa kotak/kartu** (permintaan pengguna): potongan tanpa latar yang menempel di tepi bawah layar. Jangan kembali memakai kartu persegi.
+- **Membuat ulang potongan** (setelah `ekspresi/` berubah): unduh model `isnet-anime.onnx` lalu jalankan `sumber/potong-latar.py` (cara lengkap ada di docstring-nya). Periksa `potongan.png`; sisa latar yang menempel ke tokoh dihapus lewat daftar `HAPUS` di skrip itu, lalu proses ulang ekspresi itu saja dengan menambahkan namanya di akhir perintah.
+- **Menambah ekspresi:** buat gambar baru dengan gaya yang sama, letakkan dalam lembar 6×6, lalu jalankan `python3 -I video/karakter/tokoh-utama/sumber/bersihkan.py <lembar.png> video/karakter/tokoh-utama` dan setelah itu `potong-latar.py`. Daftar `EKSPRESI` dan pengaturan per kartu (`RECT`, `KOLOM`) di `bersihkan.py` khusus untuk `sheet-asli.png`, jadi sesuaikan dulu untuk lembar baru.
+- **Versi lebih tajam di masa depan:** tiap stiker asli hanya ±209 px, jadi tokoh di video sedikit lembut. Kalau pengguna menyediakan gambar ekspresi beresolusi lebih besar (apalagi yang sudah transparan), simpan sebagai `potongan/<nama>.png` dengan nama yang sama; template tidak perlu diubah.

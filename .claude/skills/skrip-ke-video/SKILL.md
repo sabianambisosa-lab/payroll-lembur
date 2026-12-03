@@ -26,7 +26,8 @@ video/
              <style>/STYLE.md      token, gerak, tipe adegan, rumus durasi
              <style>/template.html implementasi teruji (dipakai ulang)
   karakter/  tokoh-utama/KARAKTER.md  daftar 36 ekspresi + aturan memilih ekspresi
-             tokoh-utama/ekspresi/*.png · ekspresi.json · ekspresi.js (untuk template) · katalog.png
+             tokoh-utama/potongan/*.png + potongan.js   tokoh tanpa latar yang dipakai video
+             tokoh-utama/ekspresi/*.png · ekspresi.json · ekspresi.js · katalog.png   kartu sumber & data
   skrip/     TEMPLATE.md · skrip-skrip pengguna
   assets/    fonts/ (diunduh setup.sh) · audio/ (musik dari pengguna)
   proyek/<slug>/  skrip.md · video.js · index.html · vo.<ext> + timing.js (bila ada suara)
@@ -71,6 +72,7 @@ Skrip boleh ditempel langsung di chat tanpa header. Format lengkapnya ada di `vi
    node video/engine/selaraskan.cjs video/proyek/<slug> video/proyek/<slug>/vo.<ext>
    ```
    Alat ini mencari jeda di audio lalu menulis `timing.js`, sehingga setiap adegan berganti tepat di jeda antarkalimat. Periksa tabel yang dicetaknya: kolom `mulai` harus masuk akal untuk teks tiap adegan. Arti pesan yang mungkin muncul:
+   - Kolom `jeda` menunjukkan panjang jeda yang dipakai di awal tiap adegan. Batas antarparagraf biasanya 0,5–1,5 dtk; kalau ada batas antarparagraf yang hanya ±0,2 dtk, kemungkinan batas itu jatuh di koma tengah kalimat. Periksa teks adegannya.
    - `CATATAN: tidak ada jeda yang cocok di awal adegan N`: wajar bila adegan N adalah potongan dari paragraf yang sama dengan adegan sebelumnya. Kalau adegan N adalah awal paragraf baru, jedanya tidak terbaca: jalankan ulang dengan `--jeda -30` (untuk audio yang berdesis atau berlatar bising).
    - `PERINGATAN: adegan N kurang dari 1,2 dtk`: gabungkan adegan N dengan tetangganya di `video.js`, lalu jalankan ulang.
    Setiap kali jumlah adegan di `video.js` berubah, `selaraskan.cjs` **wajib** dijalankan ulang. Render akan gagal kalau jumlahnya tidak cocok.
@@ -82,7 +84,7 @@ Skrip boleh ditempel langsung di chat tanpa header. Format lengkapnya ada di `vi
 
 ## Memecah skrip menjadi adegan
 
-- **Unit dasar:** satu paragraf (dipisah baris kosong) = satu adegan. Paragraf yang melebihi batas kata dipecah di batas kalimat atau koma.
+- **Unit dasar:** satu paragraf (dipisah baris kosong) = satu adegan. Paragraf yang melebihi batas kata dipecah di batas kalimat atau koma. Adegan hasil pecahan (kedua dan seterusnya) diberi `lanjut: true` supaya penyelaras suara tahu batasnya hanya jeda pendek antarkalimat.
 - **Batas kata per adegan:** 9:16 dan 1:1 ≤ 12 kata; 16:9 ≤ 18 kata.
 - **Memilih tipe:**
 
@@ -169,6 +171,9 @@ Untuk style yang `STYLE.md`-nya berstatus "spesifikasi saja":
 | `timing.js punya N durasi tapi video.js punya M adegan` | adegan diubah setelah `selaraskan.cjs` dijalankan | jalankan ulang `selaraskan.cjs` |
 | Adegan berganti sebelum/sesudah kalimatnya diucapkan | jeda di audio tidak terdeteksi (audio berisik atau jeda terlalu pendek) | ulangi `selaraskan.cjs` dengan `--jeda -30` bila jeda tidak terbaca karena desis, atau `--jeda -40` bila jeda palsu di tengah kalimat terbaca; kalau tetap meleset, minta pengguna membuat ulang audio dengan jeda antarparagraf |
 | Kata terpotong jadi dua baris ("mana-" / "mana") | kata ber-tanda-hubung dipenggal browser | template chibi-stiker sudah memakai `white-space: nowrap` per kata; terapkan juga di template baru |
+| Adegan bergeser ±2 dtk dari suaranya | penyelaras memilih jeda koma di tengah kalimat karena tempo baca tiap paragraf berbeda | `selaraskan.cjs` sudah sangat mengutamakan jeda panjang; pastikan adegan pecahan paragraf diberi `lanjut: true` |
+| Gerak tokoh tertinggal di posisi aneh sepanjang adegan | tween GSAP berantai `.to().to()` tanpa posisi waktu ditaruh di akhir timeline | beri setiap tween posisi waktu eksplisit |
+| Judul panjang ditolak "tidak muat" | ukuran huruf ditaruh di elemen anak, padahal `fit()` mengecilkan elemen pembungkus | ukuran huruf di pembungkus, anak memakai `em` |
 
 ## Format laporan akhir
 

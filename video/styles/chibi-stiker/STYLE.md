@@ -6,8 +6,9 @@
 **Referensi gaya:** lembar stiker tokoh utama (`video/karakter/tokoh-utama/sumber/sheet-asli.png`).
 Semua keputusan visual di bawah ini diturunkan dari gambar itu.
 
-Video dibawakan oleh tokoh chibi. Tokoh tampil sebagai kartu stiker besar yang "hidup": memantul,
-bernapas, dan berganti ekspresi mengikuti kalimat. Isi skrip muncul di balon kata. Latar video
+Video dibawakan oleh tokoh chibi. Tokoh berdiri bebas **tanpa kotak/kartu** (potongan tanpa latar dengan
+garis putih tipis mengikuti siluet, seperti stiker potong), menempel di tepi bawah layar seperti presenter.
+Tokoh "hidup": memantul, bernapas, dan berganti ekspresi mengikuti kalimat. Isi skrip muncul di balon kata. Latar video
 berganti warna pastel mengikuti emosi ekspresi yang sedang tampil, dan efek komik (kilau, hati,
 garis hujan, garis kaget, tanda tanya) muncul di sekitarnya. Rasanya seperti stiker chat yang bercerita.
 
@@ -43,23 +44,25 @@ Kelompok warna latar (dari `ekspresi.json`):
 
 ## Tata letak (px)
 
-| Format | Kartu tokoh (x, y, sisi) | Area balon kata (x, y, lebar × tinggi) | Huruf balon | Zona aman (atas / bawah) |
+| Format | Tokoh (x, sisi gambar) | Area balon kata (x, y, lebar × tinggi) | Huruf balon | Zona aman teks (atas / bawah) |
 |---|---|---|---|---|
-| 9:16 (1080×1920) | 200, 820, 680 → tepi bawah 1500 | 70, 250, 940 × 520, di atas kartu, ekor ke bawah | 68 | 250 / 420 |
-| 16:9 (1920×1080) | 150, 210, 660, sisi kiri | 880, 90, 920 × 900, di kanan, ekor ke kiri | 66 | 90 / 90 |
-| 1:1 (1080×1080) | 315, 570, 450 | 60, 60, 960 × 480, di atas kartu | 54 | 60 / 60 |
+| 9:16 (1080×1920) | 60, 960, menempel di bawah layar | 70, 250, 940 × 810, di atas kepala, ekor ke bawah | 68 | 250 / 420 |
+| 16:9 (1920×1080) | 30, 860, kiri bawah | 900, 90, 940 × 900, di kanan, ekor ke kiri | 66 | 90 / 90 |
+| 1:1 (1080×1080) | 240, 600, tengah bawah | 60, 60, 960 × 470, di atas kepala | 54 | 60 / 60 |
 
-- Kartu tokoh berupa kartu putih bersudut bulat dengan bayangan lembut, seperti stiker yang ditempel.
+- Gambar tokoh: `video/karakter/tokoh-utama/potongan/<ekspresi>.png` (dibuat `sumber/potong-latar.py`). Isi gambar berakhir di 96% tingginya dan bagian bawah badan memudar; template menaruh titik itu 10px di bawah layar sehingga tidak ada garis potong yang terlihat. Tokoh boleh tertutup tombol TikTok/Reels di bagian bawah karena bukan teks.
+- Ukuran kepala disamakan antar-ekspresi lewat `potongan.js` (stiker asli dibingkai berbeda-beda), diskalakan dari titik tengah bawah.
 - Teks yang terlalu panjang otomatis dikecilkan (paling kecil 55%). Kata tidak pernah dipenggal. Kalau tetap tidak muat, render gagal dengan pesan "pecah jadi 2 adegan".
 
 ## Gerak
 
-- **Tokoh masuk (awal video):** dari bawah, `scale 0.5→1`, `back.out(1.7)`, 0,6 dtk. Kartu tidak pernah keluar layar sampai video selesai.
-- **Ganti ekspresi:** kartu mengecil ke 0,9 (0,1 dtk), gambar diganti, lalu memantul kembali ke 1 (`back.out(3.2)`, 0,38 dtk). Adegan berurutan dengan ekspresi sama tidak memantul.
-- **Bernapas:** sepanjang video kartu naik-turun 12px (siklus 2,4 dtk) dan miring ±1,5° (siklus 3,4 dtk), `sine.inOut`. Tokoh tidak pernah benar-benar diam.
-- **Suasana per ekspresi** (efek + aksen gerak, ditentukan otomatis dari nama/kelompok ekspresi):
+- Semua gerak tokoh berporos di kaki (tengah bawah).
+- **Tokoh masuk (awal video):** naik dari bawah layar, `scale 0.6→1`, `back.out(1.7)`, 0,6 dtk. Tokoh tidak pernah keluar layar sampai video selesai.
+- **Ganti ekspresi:** tokoh memipih (scaleX 1,06, scaleY 0,9; 0,1 dtk), gambar diganti, lalu memantul kenyal kembali (`elastic.out(1,.45)`, 0,5 dtk). Adegan berurutan dengan ekspresi sama tidak memantul.
+- **Bernapas:** sepanjang video tokoh naik-turun 12px (siklus 2,4 dtk) dan bergoyang ±1,5° (siklus 3,4 dtk), `sine.inOut`. Tokoh tidak pernah benar-benar diam.
+- **Suasana per ekspresi** (efek + aksen gerak, ditentukan otomatis dari nama/kelompok ekspresi). Efek muncul melengkung di atas dan samping kepala:
 
-  | Suasana | Ekspresi | Efek di sekitar kartu | Aksen kartu |
+  | Suasana | Ekspresi | Efek di sekitar kepala | Aksen tokoh |
   |---|---|---|---|
   | ceria | kelompok `positif` lainnya | 7 kilau berdenyut | lompat kecil 46px lalu memantul |
   | cinta | cinta, gemas, tersipu | 6 hati naik pelan | naik-turun lembut |
@@ -73,7 +76,8 @@ Kelompok warna latar (dari `ekspresi.json`):
 - **Balon kata:** muncul dari arah ekornya (`scale 0→1`, `back.out(2)`, 0,38 dtk), lalu kata-katanya meletup satu per satu. Kata `*sorotan*` berwarna `--accent`.
 - **Pergantian adegan:** isi lama mengecil ke arah tokoh sambil memudar (0,25 dtk); latar dan ekspresi berganti bersamaan dengan isi baru.
 - **Angka:** dihitung naik dari 0 selama 1,1 dtk (`power2.out`), format Indonesia (koma desimal, titik ribuan).
-- **Penutup (`cta`):** kartu bergoyang ±5° dua kali (melambai), tombol meletup lalu berdenyut.
+- **Penutup (`cta`):** tokoh bergoyang ±4° dua kali (melambai), tombol meletup lalu berdenyut.
+- **Daftar:** tiap poin muncul sebanding posisi katanya di adegan, sehingga dengan voice-over poin muncul saat diucapkan.
 
 ## Tipe adegan
 
@@ -91,12 +95,14 @@ Kontrak sama dengan style lain (lihat SKILL.md). Setiap adegan **wajib** punya `
 
 - Semua adegan bisa diberi `dur: 4.5` untuk mengunci durasi secara manual.
 - Dengan voice-over, durasi tiap adegan diambil dari `timing.js` (lihat SKILL.md bagian Audio) dan rumus di atas tidak dipakai.
-- Field `ucapan` (opsional) berisi kalimat yang diucapkan di adegan itu bila berbeda jauh dari yang tampil (mis. angka "Rp2.500.000" dibaca "dua juta lima ratus ribu rupiah"). Hanya dipakai penyelaras suara untuk menghitung kata.
+- Field `ucapan` (opsional) berisi kalimat yang diucapkan di adegan itu bila berbeda dari yang tampil (mis. angka "Rp2.500.000" dibaca "dua juta lima ratus ribu rupiah", atau `label` yang tidak diucapkan). Hanya dipakai penyelaras suara untuk menghitung kata.
+- Field `lanjut: true` (opsional) menandai adegan yang merupakan potongan dari paragraf yang sama dengan adegan sebelumnya. Penyelaras suara lalu menerima jeda pendek antarkalimat sebagai batasnya.
 - `\n` di `teks` membuat baris baru.
 
 ## Jangan
 
 - Jangan menampilkan dua tokoh sekaligus atau mencerminkan gambar tokoh.
 - Jangan menaruh teks di atas wajah tokoh.
+- Jangan membungkus tokoh dengan kartu, kotak, atau bingkai persegi (pengguna menolaknya).
 - Jangan ganti ekspresi lebih cepat dari 1,2 dtk sekali, karena penonton butuh waktu membaca wajahnya.
 - Jangan memakai ekspresi yang sama lebih dari 2 adegan berturut-turut (kecuali `menjelaskan` di bagian penjelasan yang panjang).
