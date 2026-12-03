@@ -7,7 +7,7 @@ Style tersimpan untuk dipakai ulang. Setiap style ada di foldernya sendiri:
 
 | Style | Status | Cocok untuk | Format terbaik |
 |---|---|---|---|
-| **chibi-stiker** ⭐ default | spesifikasi | semua video yang dibawakan tokoh utama (`video/karakter/tokoh-utama/`) | 9:16 |
+| **chibi-stiker** ⭐ default | siap pakai | semua video yang dibawakan tokoh utama (`video/karakter/tokoh-utama/`) | 9:16 |
 | neo-kinetic | siap pakai | tipografi kinetik tanpa tokoh: tips singkat, promo fitur | 9:16, 16:9 |
 | clean-explainer | spesifikasi | tutorial aplikasi, onboarding, penjelasan panjang | 16:9 |
 | editorial-bold | spesifikasi | pengumuman, promo, fakta mengejutkan, hook | 9:16 |

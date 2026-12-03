@@ -5,7 +5,7 @@ format: 9:16                  # 9:16 (Reels/TikTok/Shorts) | 16:9 (YouTube) | 1:
 style: chibi-stiker           # nama folder di video/styles/   (default: style ⭐)
 tokoh: tokoh-utama            # tokoh-utama | tidak (tanpa tokoh, hanya tulisan)
 durasi: otomatis              # otomatis (dihitung dari panjang skrip) | mis. 30s untuk memaksa total durasi
-voiceover: tidak              # tidak | nama file di video/assets/audio/  -> durasi ikut panjang audio
+voiceover: tidak              # tidak | ya (kirim file audio dari Google AI Studio bersama skrip) -> adegan berganti di jeda suara
 musik: tidak                  # tidak | nama file di video/assets/audio/
 ---
 

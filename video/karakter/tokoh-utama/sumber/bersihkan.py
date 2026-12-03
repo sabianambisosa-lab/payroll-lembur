@@ -3,7 +3,8 @@
     python3 -I video/karakter/tokoh-utama/sumber/bersihkan.py \
         video/karakter/tokoh-utama/sumber/sheet-asli.png video/karakter/tokoh-utama
 
-Hasil: ekspresi/<nama>.png (570x570, sudut membulat transparan), ekspresi.json, katalog.png.
+Hasil: ekspresi/<nama>.png (570x570, sudut membulat transparan), ekspresi.json, ekspresi.js
+(salinan ringkas untuk template), katalog.png.
 Butuh: numpy, pillow, opencv-python-headless.
 
 Cara kerja penghapus label (sudah diuji pada sheet-asli.png):
@@ -177,6 +178,10 @@ def main(sheet, outdir):
                          'file': f'ekspresi/{nama}.png', 'warna_latar': warna_latar(bersih)})
             kartu_all.append((nama, k))
     json.dump(data, open(out / 'ekspresi.json', 'w'), ensure_ascii=False, indent=1)
+    # salinan ringkas untuk template (halaman file:// tidak bisa fetch JSON)
+    ringkas = {e['nama']: {'kelompok': e['kelompok'], 'warna': e['warna_latar']} for e in data}
+    (out / 'ekspresi.js').write_text('// Dibuat dari ekspresi.json (file:// tidak bisa fetch JSON). Jangan edit manual.\n'
+                                     f'window.EKSPRESI = {json.dumps(ringkas, ensure_ascii=False)};\n')
     # katalog bergambar dengan nama file di bawah tiap kartu
     font_path = Path(__file__).resolve().parents[3] / 'assets/fonts/PlusJakartaSans-800.ttf'
     font = ImageFont.truetype(str(font_path), 22) if font_path.exists() else ImageFont.load_default()
