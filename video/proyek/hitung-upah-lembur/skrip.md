@@ -1,7 +1,7 @@
 ---
 judul: Menghitung Upah Lembur
 voiceover: ya   # vo.wav (Google AI Studio, 39,5 dtk)
-musik: ya       # ditambahkan saat revisi: render.cjs --musik otomatis
+musik: ../../assets/audio/mixkit-happy-home.mp3   # "Happy Home" (Mixkit), dipilih pengguna dari 5 sampel
 ---
 
 <!-- Skrip asli dari pengguna. Penanda waktu di bawah adalah rencana pengguna; durasi video mengikuti jeda di vo.wav. -->

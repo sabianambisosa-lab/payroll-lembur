@@ -7,6 +7,7 @@
 //     --musik <file>   musik latar (diulang bila pendek, fade out di akhir); `otomatis` = buat musik
 //                      orisinal sepanjang video dengan buat-musik.py (build/musik.m4a)
 //     --musik-db <n>   level musik relatif ke voice-over dalam LU (default -14); tanpa VO musik -16 LUFS
+//     --audio-saja     jangan render gambar: ganti audio MP4 yang sudah ada dengan --vo/--musik (beberapa detik)
 //     --fps <n>        default 30
 //     --out <file>     default <proyek>/build/<nama-proyek>.mp4
 //
@@ -21,7 +22,7 @@ const path = require('node:path');
 function args() {
   const a = process.argv.slice(2), o = { fps: 30 };
   for (let i = 0; i < a.length; i++) {
-    if (a[i] === '--storyboard') o.storyboard = true;
+    if (a[i] === '--storyboard' || a[i] === '--audio-saja') o[a[i].slice(2)] = true;
     else if (a[i].startsWith('--')) o[a[i].slice(2)] = a[++i];
     else o.html = path.resolve(a[i]);
   }
@@ -72,6 +73,13 @@ async function bukaHalaman(browser, o, size) {
   const o = args();
   fs.mkdirSync(o.build, { recursive: true });
   if (o.vo) o.voDur = durasiAudio(o.vo);
+  if (o['audio-saja']) {
+    if (!fs.existsSync(o.out)) die('--audio-saja butuh video yang sudah dirender: ' + o.out);
+    if (!o.vo && !o.musik) die('--audio-saja butuh --vo dan/atau --musik');
+    const videoOnly = path.join(o.build, '_video.mp4');
+    fs.copyFileSync(o.out, videoOnly);
+    return audioDanSelesai(o, videoOnly, durasiAudio(videoOnly));
+  }
 
   const browser = await chromium.launch();
   // Muat sekali untuk membaca ukuran format, lalu muat ulang dengan viewport yang benar.
@@ -119,7 +127,11 @@ async function bukaHalaman(browser, o, size) {
   await enc.done;
   await browser.close();
   process.stdout.write(`\r  render 100%  (${n} frame, ${((Date.now() - t0) / 1000).toFixed(0)} detik)\n`);
+  await audioDanSelesai(o, videoOnly, DUR);
+})().catch(e => die(e.stack || e.message));
 
+// Tempel VO/musik ke video (videoOnly dihapus setelahnya), lalu cek durasi akhir.
+async function audioDanSelesai(o, videoOnly, DUR) {
   if (o.musik === 'otomatis') {
     o.musik = path.join(o.build, 'musik.m4a');
     const r = spawnSync('python3', ['-I', path.join(__dirname, 'buat-musik.py'), DUR.toFixed(3), o.musik], { encoding: 'utf8' });
@@ -155,4 +167,4 @@ async function bukaHalaman(browser, o, size) {
   const ok = Math.abs(real - DUR) <= 1 / o.fps + 0.05;
   console.log(`${ok ? 'OK' : 'PERINGATAN'}: ${o.out}  durasi ${real.toFixed(2)}s (rencana ${DUR.toFixed(2)}s)  ${(fs.statSync(o.out).size / 1e6).toFixed(1)} MB`);
   if (!ok) process.exit(2);
-})().catch(e => die(e.stack || e.message));
+}
