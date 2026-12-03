@@ -9,6 +9,7 @@ command -v ffmpeg >/dev/null || { echo "ffmpeg tidak ada"; exit 1; }
 node -e "require('playwright')" 2>/dev/null || { echo "playwright tidak ada"; exit 1; }
 
 [ -f node_modules/gsap/dist/gsap.min.js ] || npm install --silent --no-audit --no-fund
+python3 -c "import numpy" 2>/dev/null || echo "peringatan: numpy tidak ada, --musik otomatis tidak bisa dipakai (pip install numpy)"
 
 FONTS=../assets/fonts
 mkdir -p "$FONTS"

@@ -22,6 +22,7 @@ Prinsip:
 video/
   engine/    setup.sh · render.cjs · package.json        alat render (Playwright → ffmpeg)
              selaraskan.cjs                               cocokkan adegan dengan jeda voice-over → timing.js
+             buat-musik.py                                musik latar orisinal sepanjang video (--musik otomatis)
   styles/    README.md (daftar style + default ⭐)
              <style>/STYLE.md      token, gerak, tipe adegan, rumus durasi
              <style>/template.html implementasi teruji (dipakai ulang)
@@ -42,7 +43,7 @@ video/
 | Style | yang bertanda ⭐ di `video/styles/README.md` (saat ini `chibi-stiker`) | `style: <nama-folder>` |
 | Tokoh | `tokoh-utama` membawakan video, ekspresi dipilih per adegan | `tokoh: tidak` (video tanpa tokoh → style neo-kinetic) |
 | Durasi | otomatis dari skrip | `durasi: 30s` |
-| Suara | tanpa suara, kecuali pengguna mengirim file audio bersama skrip | `voiceover: ya` · `musik: <file>` |
+| Suara | tanpa suara, kecuali pengguna mengirim file audio bersama skrip | `voiceover: ya` · `musik: ya` (musik orisinal otomatis) · `musik: <file>` |
 | Judul/slug | dari `judul:` atau kalimat pertama | `judul: ...` |
 
 Skrip boleh ditempel langsung di chat tanpa header. Format lengkapnya ada di `video/skrip/TEMPLATE.md`.
@@ -77,7 +78,7 @@ Skrip boleh ditempel langsung di chat tanpa header. Format lengkapnya ada di `vi
    - `PERINGATAN: adegan N kurang dari 1,2 dtk`: gabungkan adegan N dengan tetangganya di `video.js`, lalu jalankan ulang.
    Setiap kali jumlah adegan di `video.js` berubah, `selaraskan.cjs` **wajib** dijalankan ulang. Render akan gagal kalau jumlahnya tidak cocok.
 5. **Storyboard.** Jalankan `node video/engine/render.cjs video/proyek/<slug>/index.html --storyboard`, lalu **buka `build/storyboard.png` dengan Read** dan periksa checklist storyboard. Kalau ada yang salah, perbaiki `video.js` dan ulangi. Kalau render menolak (pesan `GAGAL: cek halaman`), ikuti pesannya, misalnya memecah adegan yang terlalu panjang.
-6. **Render final.** Jalankan `node video/engine/render.cjs video/proyek/<slug>/index.html [--vo video/proyek/<slug>/vo.<ext>] [--musik video/assets/audio/<f>]`. Kecepatannya sekitar 11 frame/detik, jadi video 60 detik butuh ±3 menit. Untuk video di atas 60 detik, jalankan di background. Render dianggap berhasil hanya kalau baris terakhirnya `OK: ... durasi X (rencana X)`.
+6. **Render final.** Jalankan `node video/engine/render.cjs video/proyek/<slug>/index.html [--vo video/proyek/<slug>/vo.<ext>] [--musik otomatis | --musik video/assets/audio/<f>]`. Kecepatannya sekitar 11 frame/detik, jadi video 60 detik butuh ±3 menit. Untuk video di atas 60 detik, jalankan di background. Render dianggap berhasil hanya kalau baris terakhirnya `OK: ... durasi X (rencana X)`.
 7. **Kirim.** Gunakan SendUserFile dengan `[build/<slug>.mp4, build/poster.jpg]`.
 8. **Laporan.** Tulis sesuai format di bawah.
 9. **Simpan.** Commit `skrip.md`, `video.js`, dan `index.html` proyek, beserta `vo.<ext>` dan `timing.js` bila ada (folder `build/` diabaikan git), lalu push ke branch kerja. Kalau file suara lebih dari 10 MB, kompres dulu: `ffmpeg -i vo.wav -c:a aac -b:a 160k vo.m4a`, lalu pakai `vo.m4a` untuk selaraskan dan render.
@@ -127,8 +128,12 @@ Skrip boleh ditempel langsung di chat tanpa header. Format lengkapnya ada di `vi
 
   Jeda antarparagraf itulah yang dipakai `selaraskan.cjs` untuk menentukan kapan adegan berganti. Rekaman suara sendiri (HP, mic) juga bisa diproses dengan cara yang sama, asalkan ada jeda ±0,5 detik antarparagraf.
 - **Teks di layar vs ucapan:** teks yang tampil harus sama dengan yang diucapkan (aturan "kata tetap utuh"). Kalau sebuah adegan menampilkan angka yang dibaca panjang (mis. "Rp2.500.000"), isi `ucapan: 'dua juta lima ratus ribu rupiah'` di adegan itu agar penyelaras menghitung katanya dengan benar.
-- **Musik latar:** `--musik`. Volumenya otomatis 0,12 bila ada VO dan 0,35 bila tanpa VO, diulang kalau lebih pendek dari video, dan memudar di 1,5 detik terakhir. Pakai hanya musik yang hak pakainya dimiliki pengguna.
-- **Tanpa audio:** ini default kalau pengguna tidak mengirim suara. Untuk sosmed, sarankan pengguna menambah musik dari pustaka lagu aplikasinya (bebas klaim hak cipta).
+- **Musik latar:** dipakai bila pengguna meminta musik (header `musik:`, atau revisi "tambah musik").
+  - Pengguna mengirim file musik → simpan di `video/assets/audio/`, render dengan `--musik video/assets/audio/<f>`. Pakai hanya musik yang hak pakainya dimiliki pengguna.
+  - Pengguna tidak mengirim file → `--musik otomatis`. `render.cjs` memanggil `buat-musik.py` untuk menyintesis lagu ceria orisinal (marimba, petikan senar, bass, perkusi ringan; ±100 BPM) yang panjangnya pas dengan video dan ditutup akor akhir, disimpan di `build/musik.m4a`. Tidak ada sampel/rekaman pihak lain, jadi aman dari klaim hak cipta. Hasilnya deterministik, jadi file musiknya tidak perlu di-commit. Butuh `numpy`.
+  - Level diatur otomatis lewat loudness (EBU R128): musik 14 LU di bawah VO (`--musik-db -10` lebih keras, `-18` lebih pelan), atau -16 LUFS tanpa VO. File musik keras/pelan apa pun hasilnya sama. Musik diulang bila lebih pendek dari video dan memudar di 1,5 detik terakhir; limiter menahan puncak.
+  - Setelah render, baris `musik ... LUFS → ... LUFS` di log menunjukkan level yang dipakai.
+- **Tanpa audio:** ini default kalau pengguna tidak mengirim suara. Di laporan, tawarkan `musik: ya`, atau sarankan pengguna menambah musik dari pustaka lagu aplikasi sosmednya (bebas klaim hak cipta).
 - **Suara otomatis langsung dari Claude (TTS lewat API):** belum aktif. Host Gemini API (`generativelanguage.googleapis.com`) bisa dijangkau dari environment ini, tetapi belum ada API key. Kalau pengguna ingin Claude yang membuat suaranya, mereka harus menambahkan key sendiri di pengaturan environment (Network secrets, host `generativelanguage.googleapis.com`, header `x-goog-api-key`). Jangan pernah meminta pengguna menempel API key di chat. Host model suara lain (huggingface.co, ElevenLabs, OpenAI) diblokir jaringan.
 - Jangan diam-diam membuat video tanpa suara kalau pengguna meminta suara: katakan apa yang kurang.
 

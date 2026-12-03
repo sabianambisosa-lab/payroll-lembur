@@ -1,6 +1,7 @@
 ---
 judul: Menghitung Upah Lembur
 voiceover: ya   # vo.wav (Google AI Studio, 39,5 dtk)
+musik: ya       # ditambahkan saat revisi: render.cjs --musik otomatis
 ---
 
 <!-- Skrip asli dari pengguna. Penanda waktu di bawah adalah rencana pengguna; durasi video mengikuti jeda di vo.wav. -->

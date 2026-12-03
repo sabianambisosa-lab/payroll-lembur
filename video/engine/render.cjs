@@ -4,14 +4,16 @@
 //   node video/engine/render.cjs <proyek>/index.html [opsi]
 //     --storyboard     hanya buat build/storyboard.png (1 frame per adegan), tanpa video
 //     --vo <file>      voice-over; durasi video otomatis mengikuti panjang audio
-//     --musik <file>   musik latar (diulang bila pendek, fade out di akhir)
+//     --musik <file>   musik latar (diulang bila pendek, fade out di akhir); `otomatis` = buat musik
+//                      orisinal sepanjang video dengan buat-musik.py (build/musik.m4a)
+//     --musik-db <n>   level musik relatif ke voice-over dalam LU (default -14); tanpa VO musik -16 LUFS
 //     --fps <n>        default 30
 //     --out <file>     default <proyek>/build/<nama-proyek>.mp4
 //
 // Kontrak halaman (lihat SKILL.md): window.VIDEO, window.READY, window.SIZE,
 // window.DUR, window.PLAN, window.CHECK(), window.seek(t) yang TIDAK mengembalikan nilai.
 const { chromium } = require('playwright');
-const { spawn, execFileSync } = require('node:child_process');
+const { spawn, spawnSync, execFileSync } = require('node:child_process');
 const { once } = require('node:events');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,8 +30,19 @@ function args() {
   o.dir = path.dirname(o.html);
   o.build = path.join(o.dir, 'build');
   o.out = path.resolve(o.out || path.join(o.build, path.basename(o.dir) + '.mp4'));
-  for (const k of ['vo', 'musik']) if (o[k]) { o[k] = path.resolve(o[k]); if (!fs.existsSync(o[k])) die(`file ${k} tidak ada: ${o[k]}`); }
+  for (const k of ['vo', 'musik']) if (o[k] && !(k === 'musik' && o[k] === 'otomatis')) {
+    o[k] = path.resolve(o[k]); if (!fs.existsSync(o[k])) die(`file ${k} tidak ada: ${o[k]}`);
+  }
+  o.musikDb = o['musik-db'] != null ? +o['musik-db'] : -14;
   return o;
+}
+// Integrated loudness (LUFS, EBU R128) sebuah file audio setelah diubah ke format mix (48 kHz stereo,
+// sama dengan rantai filter di bawah; VO mono jadi stereo); null bila senyap.
+const FORMAT_MIX = 'aresample=48000,aformat=channel_layouts=stereo';
+function lufs(f) {
+  const log = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-af', FORMAT_MIX + ',ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const m = [...log.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].pop();
+  return m && +m[1] > -70 ? +m[1] : null;
 }
 function die(m) { console.error('GAGAL: ' + m); process.exit(1); }
 function durasiAudio(f) {
@@ -107,16 +120,32 @@ async function bukaHalaman(browser, o, size) {
   await browser.close();
   process.stdout.write(`\r  render 100%  (${n} frame, ${((Date.now() - t0) / 1000).toFixed(0)} detik)\n`);
 
+  if (o.musik === 'otomatis') {
+    o.musik = path.join(o.build, 'musik.m4a');
+    const r = spawnSync('python3', ['-I', path.join(__dirname, 'buat-musik.py'), DUR.toFixed(3), o.musik], { encoding: 'utf8' });
+    if (r.status !== 0) die('buat-musik.py gagal: ' + (r.stderr || r.stdout));
+    process.stdout.write('  ' + r.stdout);
+  }
   if (o.vo || o.musik) {
-    // VO penuh; musik 0.12 di bawah VO atau 0.35 tanpa VO; musik fade out 1.5 detik terakhir.
+    // VO penuh. Musik diatur ke loudness target (EBU R128): o.musikDb LU di bawah VO, atau -16 LUFS
+    // tanpa VO, sehingga file musik keras/pelan apa pun hasilnya sama. Musik fade out 1,5 dtk terakhir.
+    // Limiter hanya menahan puncak (tanpa menaikkan level).
     const inputs = ['-i', videoOnly], f = [];
-    let idx = 1, vo, mu;
+    let idx = 1, vo, mu, gain = 0;
     if (o.vo) { inputs.push('-i', o.vo); vo = idx++; }
-    if (o.musik) { inputs.push('-stream_loop', '-1', '-i', o.musik); mu = idx++; }
+    if (o.musik) {
+      inputs.push('-stream_loop', '-1', '-i', o.musik); mu = idx++;
+      const lm = lufs(o.musik), lv = o.vo ? lufs(o.vo) : null;
+      const target = o.vo && lv != null ? lv + o.musikDb : -16;
+      gain = lm == null ? -18 : target - lm;
+      console.log(`  musik ${lm} LUFS → ${target.toFixed(1)} LUFS (${gain >= 0 ? '+' : ''}${gain.toFixed(1)} dB)` +
+        (o.vo ? `, VO ${lv} LUFS, selisih ${o.musikDb} LU` : ''));
+    }
     const fadeSt = Math.max(0, DUR - 1.5).toFixed(2);
-    if (o.vo) f.push(`[${vo}:a]apad[v]`);
-    if (o.musik) f.push(`[${mu}:a]volume=${o.vo ? 0.12 : 0.35},afade=t=out:st=${fadeSt}:d=1.5[m]`);
-    f.push(o.vo && o.musik ? '[v][m]amix=inputs=2:duration=longest:normalize=0[a]' : `[${o.vo ? 'v' : 'm'}]anull[a]`);
+    if (o.vo) f.push(`[${vo}:a]${FORMAT_MIX},apad[v]`);
+    if (o.musik) f.push(`[${mu}:a]${FORMAT_MIX},volume=${gain.toFixed(2)}dB,afade=t=out:st=${fadeSt}:d=1.5[m]`);
+    f.push((o.vo && o.musik ? '[v][m]amix=inputs=2:duration=longest:normalize=0' : `[${o.vo ? 'v' : 'm'}]anull`) +
+      ',alimiter=limit=0.95:level=false[a]');
     await ffmpeg([...inputs, '-filter_complex', f.join(';'), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
       '-t', DUR.toFixed(3), '-movflags', '+faststart', o.out]).done;
     fs.rmSync(videoOnly);
