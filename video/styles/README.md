@@ -7,13 +7,17 @@ Style tersimpan untuk dipakai ulang. Setiap style ada di foldernya sendiri:
 
 | Style | Status | Cocok untuk | Format terbaik |
 |---|---|---|---|
-| **neo-kinetic** ⭐ default | siap pakai | tips singkat, edukasi, promo fitur, konten sosmed | 9:16, 16:9 |
+| **chibi-stiker** ⭐ default | spesifikasi | semua video yang dibawakan tokoh utama (`video/karakter/tokoh-utama/`) | 9:16 |
+| neo-kinetic | siap pakai | tipografi kinetik tanpa tokoh: tips singkat, promo fitur | 9:16, 16:9 |
 | clean-explainer | spesifikasi | tutorial aplikasi, onboarding, penjelasan panjang | 16:9 |
 | editorial-bold | spesifikasi | pengumuman, promo, fakta mengejutkan, hook | 9:16 |
 
-## Kenapa tiga style ini
+## Kenapa style-style ini
 
-Ketiganya mewakili tiga gaya motion graphics yang paling efektif untuk video berbasis teks:
+**chibi-stiker** adalah gaya utama yang dipilih pengguna. Gayanya diturunkan dari lembar stiker
+tokoh utama, sehingga tokoh dan dunia videonya terlihat satu kesatuan.
+
+Tiga style lainnya adalah gaya motion graphics berbasis teks, yang dipakai bila video tidak memakai tokoh:
 
 1. **Tipografi kinetik (neo-kinetic).** Video sosmed sebagian besar ditonton tanpa suara, jadi teks besar yang bergerak adalah "suaranya". Latar gelap dengan satu aksen menyala terlihat modern dan menonjol di feed.
 2. **Explainer datar/kartu (clean-explainer).** Gaya standar video produk SaaS. Tenang, mudah diikuti untuk materi bertahap.

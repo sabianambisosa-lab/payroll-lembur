@@ -1,0 +1,290 @@
+[
+ {
+  "nama": "senang",
+  "label": "Senang / Bahagia",
+  "kelompok": "positif",
+  "kapan": "kabar baik, berhasil, pembuka ceria",
+  "file": "ekspresi/senang.png",
+  "warna_latar": "#FDEDAC"
+ },
+ {
+  "nama": "tertawa",
+  "label": "Tertawa / Ngakak",
+  "kelompok": "positif",
+  "kapan": "lucu, lelucon, hal konyol",
+  "file": "ekspresi/tertawa.png",
+  "warna_latar": "#BDD9FC"
+ },
+ {
+  "nama": "antusias",
+  "label": "Antusias / Bersemangat",
+  "kelompok": "positif",
+  "kapan": "ajakan, \"ayo!\", tips penting, semangat",
+  "file": "ekspresi/antusias.png",
+  "warna_latar": "#FDC18C"
+ },
+ {
+  "nama": "lega",
+  "label": "Lega / Bersyukur",
+  "kelompok": "positif",
+  "kapan": "masalah selesai, terima kasih, untung",
+  "file": "ekspresi/lega.png",
+  "warna_latar": "#C2DCFA"
+ },
+ {
+  "nama": "bangga",
+  "label": "Bangga / Puas",
+  "kelompok": "positif",
+  "kapan": "pencapaian, hasil bagus, \"keren kan?\"",
+  "file": "ekspresi/bangga.png",
+  "warna_latar": "#FDE6B8"
+ },
+ {
+  "nama": "ramah",
+  "label": "Ramah / Menyapa",
+  "kelompok": "positif",
+  "kapan": "salam pembuka/penutup, \"halo\", \"sampai jumpa\"",
+  "file": "ekspresi/ramah.png",
+  "warna_latar": "#C9E4FD"
+ },
+ {
+  "nama": "cinta",
+  "label": "Cinta / Sayang",
+  "kelompok": "positif",
+  "kapan": "suka sekali, favorit, keluarga",
+  "file": "ekspresi/cinta.png",
+  "warna_latar": "#FDC8DE"
+ },
+ {
+  "nama": "menggoda",
+  "label": "Menggoda / Genit",
+  "kelompok": "positif",
+  "kapan": "iseng, rayuan, pertanyaan menggoda",
+  "file": "ekspresi/menggoda.png",
+  "warna_latar": "#FDEDBC"
+ },
+ {
+  "nama": "tersipu",
+  "label": "Tersipu / Malu-malu",
+  "kelompok": "positif",
+  "kapan": "dipuji, malu, salah tingkah",
+  "file": "ekspresi/tersipu.png",
+  "warna_latar": "#FCBFB6"
+ },
+ {
+  "nama": "gemas",
+  "label": "Gemas / Memeluk",
+  "kelompok": "positif",
+  "kapan": "imut, menggemaskan, hewan",
+  "file": "ekspresi/gemas.png",
+  "warna_latar": "#FDD2D7"
+ },
+ {
+  "nama": "marah",
+  "label": "Marah / Murka",
+  "kelompok": "negatif",
+  "kapan": "tidak adil, pelanggaran, kesal berat",
+  "file": "ekspresi/marah.png",
+  "warna_latar": "#FCC4B4"
+ },
+ {
+  "nama": "kesal",
+  "label": "Kesal / Jengkel",
+  "kelompok": "negatif",
+  "kapan": "hal menyebalkan, keluhan ringan",
+  "file": "ekspresi/kesal.png",
+  "warna_latar": "#EED7CB"
+ },
+ {
+  "nama": "mengamuk",
+  "label": "Mengamuk / Frustrasi",
+  "kelompok": "negatif",
+  "kapan": "sudah tidak tahan, puncak masalah",
+  "file": "ekspresi/mengamuk.png",
+  "warna_latar": "#FC9B86"
+ },
+ {
+  "nama": "sinis",
+  "label": "Sinis / Meremehkan",
+  "kelompok": "negatif",
+  "kapan": "mitos, klaim meragukan, \"masa sih\"",
+  "file": "ekspresi/sinis.png",
+  "warna_latar": "#CFD6EA"
+ },
+ {
+  "nama": "sedih",
+  "label": "Sedih / Kecewa",
+  "kelompok": "negatif",
+  "kapan": "gagal, kabar buruk, kecewa",
+  "file": "ekspresi/sedih.png",
+  "warna_latar": "#C1C6E6"
+ },
+ {
+  "nama": "menangis",
+  "label": "Menangis Deras",
+  "kelompok": "negatif",
+  "kapan": "sangat sedih, rugi besar (dramatis)",
+  "file": "ekspresi/menangis.png",
+  "warna_latar": "#BEE4FD"
+ },
+ {
+  "nama": "terharu",
+  "label": "Terharu",
+  "kelompok": "positif",
+  "kapan": "menyentuh hati, kisah inspiratif",
+  "file": "ekspresi/terharu.png",
+  "warna_latar": "#FBE8BB"
+ },
+ {
+  "nama": "pasrah",
+  "label": "Pasrah / Putus Asa",
+  "kelompok": "negatif",
+  "kapan": "menyerah, tidak ada jalan, capek mental",
+  "file": "ekspresi/pasrah.png",
+  "warna_latar": "#C1C1D2"
+ },
+ {
+  "nama": "terkejut",
+  "label": "Terkejut / Kaget",
+  "kelompok": "kejutan",
+  "kapan": "fakta mengejutkan, \"ternyata...\"",
+  "file": "ekspresi/terkejut.png",
+  "warna_latar": "#D9E4FD"
+ },
+ {
+  "nama": "syok",
+  "label": "Syok / Melongo",
+  "kelompok": "kejutan",
+  "kapan": "angka/fakta sangat mengejutkan",
+  "file": "ekspresi/syok.png",
+  "warna_latar": "#D0D4EB"
+ },
+ {
+  "nama": "takut",
+  "label": "Takut / Panik",
+  "kelompok": "negatif",
+  "kapan": "bahaya, risiko, ancaman",
+  "file": "ekspresi/takut.png",
+  "warna_latar": "#CFDAF3"
+ },
+ {
+  "nama": "cemas",
+  "label": "Cemas / Keringat Dingin",
+  "kelompok": "negatif",
+  "kapan": "khawatir, tenggat, deg-degan",
+  "file": "ekspresi/cemas.png",
+  "warna_latar": "#D3D9F1"
+ },
+ {
+  "nama": "jijik",
+  "label": "Jijik / Mual",
+  "kelompok": "negatif",
+  "kapan": "menjijikkan, bau, kotor",
+  "file": "ekspresi/jijik.png",
+  "warna_latar": "#ECEFD0"
+ },
+ {
+  "nama": "cuek",
+  "label": "Tidak Tahu / Cuek",
+  "kelompok": "netral",
+  "kapan": "\"entahlah\", tidak peduli, angkat bahu",
+  "file": "ekspresi/cuek.png",
+  "warna_latar": "#E1E3F3"
+ },
+ {
+  "nama": "menjelaskan",
+  "label": "Menjelaskan / Mengajar",
+  "kelompok": "penjelasan",
+  "kapan": "menerangkan, langkah-langkah, fakta, data",
+  "file": "ekspresi/menjelaskan.png",
+  "warna_latar": "#F7E1BC"
+ },
+ {
+  "nama": "berpikir",
+  "label": "Berpikir / Ragu",
+  "kelompok": "penjelasan",
+  "kapan": "pertanyaan, \"bagaimana kalau...\", menimbang",
+  "file": "ekspresi/berpikir.png",
+  "warna_latar": "#DEDDE2"
+ },
+ {
+  "nama": "bingung",
+  "label": "Bingung / Gagal Paham",
+  "kelompok": "penjelasan",
+  "kapan": "membingungkan, rumit, salah paham",
+  "file": "ekspresi/bingung.png",
+  "warna_latar": "#FDE6B1"
+ },
+ {
+  "nama": "setuju",
+  "label": "Setuju / Oke",
+  "kelompok": "positif",
+  "kapan": "benar, setuju, rekomendasi, \"oke\"",
+  "file": "ekspresi/setuju.png",
+  "warna_latar": "#E1ECFD"
+ },
+ {
+  "nama": "menolak",
+  "label": "Menolak / Tidak Setuju",
+  "kelompok": "negatif",
+  "kapan": "salah, jangan, larangan, mitos dibantah",
+  "file": "ekspresi/menolak.png",
+  "warna_latar": "#FDCED8"
+ },
+ {
+  "nama": "memohon",
+  "label": "Memohon / Minta Maaf",
+  "kelompok": "netral",
+  "kapan": "maaf, tolong, permohonan",
+  "file": "ekspresi/memohon.png",
+  "warna_latar": "#E5E6EE"
+ },
+ {
+  "nama": "tepuk-jidat",
+  "label": "Tepuk Jidat (Facepalm)",
+  "kelompok": "negatif",
+  "kapan": "kesalahan bodoh, lupa, \"aduh\"",
+  "file": "ekspresi/tepuk-jidat.png",
+  "warna_latar": "#FDD2A0"
+ },
+ {
+  "nama": "bercanda",
+  "label": "Bercanda / Meledek",
+  "kelompok": "positif",
+  "kapan": "meledek, bercanda, \"kena deh\"",
+  "file": "ekspresi/bercanda.png",
+  "warna_latar": "#FDF3B5"
+ },
+ {
+  "nama": "rahasia",
+  "label": "Rahasia / Diam",
+  "kelompok": "netral",
+  "kapan": "rahasia, tips tersembunyi, \"sst\"",
+  "file": "ekspresi/rahasia.png",
+  "warna_latar": "#F1DABA"
+ },
+ {
+  "nama": "bosan",
+  "label": "Bosan / Datar",
+  "kelompok": "netral",
+  "kapan": "membosankan, rutinitas, menunggu",
+  "file": "ekspresi/bosan.png",
+  "warna_latar": "#E3E4F2"
+ },
+ {
+  "nama": "lelah",
+  "label": "Lelah / Mengantuk",
+  "kelompok": "negatif",
+  "kapan": "capek, lembur, kurang tidur",
+  "file": "ekspresi/lelah.png",
+  "warna_latar": "#DCE1FC"
+ },
+ {
+  "nama": "pusing",
+  "label": "Sakit / Pusing",
+  "kelompok": "negatif",
+  "kapan": "sakit kepala, beban pikiran, rumit sekali",
+  "file": "ekspresi/pusing.png",
+  "warna_latar": "#FDDEBA"
+ }
+]

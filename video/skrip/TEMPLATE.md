@@ -2,7 +2,8 @@
 # Semua baris header ini OPSIONAL. Hapus saja yang tidak perlu; nilai default ada di kanan.
 judul: Judul Video            # default: kalimat pertama skrip
 format: 9:16                  # 9:16 (Reels/TikTok/Shorts) | 16:9 (YouTube) | 1:1 (feed)
-style: neo-kinetic            # nama folder di video/styles/   (default: style ⭐)
+style: chibi-stiker           # nama folder di video/styles/   (default: style ⭐)
+tokoh: tokoh-utama            # tokoh-utama | tidak (tanpa tokoh, hanya tulisan)
 durasi: otomatis              # otomatis (dihitung dari panjang skrip) | mis. 30s untuk memaksa total durasi
 voiceover: tidak              # tidak | nama file di video/assets/audio/  -> durasi ikut panjang audio
 musik: tidak                  # tidak | nama file di video/assets/audio/
@@ -22,5 +23,8 @@ Daftar boleh ditulis begini: gaji pokok, jam lembur, hari kerja atau libur.
 [durasi: 5s] Tulis petunjuk di dalam kurung siku kalau ingin mengatur adegan tertentu.
 
 [visual: daftar] Contoh petunjuk lain: [visual: angka], [visual: judul], [tanpa sorotan].
+
+[ekspresi: terkejut] Ekspresi tokoh dipilih otomatis dari nada kalimat; tulis begini untuk memaksa
+ekspresi tertentu. Daftar 36 ekspresi: video/karakter/tokoh-utama/katalog.png
 
 Kalimat terakhir biasanya jadi ajakan (CTA). Coba sekarang!

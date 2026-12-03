@@ -24,6 +24,8 @@ video/
   styles/    README.md (daftar style + default ⭐)
              <style>/STYLE.md      token, gerak, tipe adegan, rumus durasi
              <style>/template.html implementasi teruji (dipakai ulang)
+  karakter/  tokoh-utama/KARAKTER.md  daftar 36 ekspresi + aturan memilih ekspresi
+             tokoh-utama/ekspresi/*.png · ekspresi.json · katalog.png
   skrip/     TEMPLATE.md · skrip-skrip pengguna
   assets/    fonts/ (diunduh setup.sh) · audio/ (VO & musik dari pengguna)
   proyek/<slug>/  skrip.md · video.js · index.html · build/ (mp4, poster, storyboard; tidak di-commit)
@@ -34,7 +36,8 @@ video/
 | Pengaturan | Default | Header skrip untuk mengubah |
 |---|---|---|
 | Format | 9:16, 1080×1920, 30 fps | `format: 16:9` / `1:1` |
-| Style | yang bertanda ⭐ di `video/styles/README.md` | `style: <nama-folder>` |
+| Style | yang bertanda ⭐ di `video/styles/README.md` (saat ini `chibi-stiker`) | `style: <nama-folder>` |
+| Tokoh | `tokoh-utama` membawakan video, ekspresi dipilih per adegan | `tokoh: tidak` (video tanpa tokoh → style neo-kinetic) |
 | Durasi | otomatis dari skrip | `durasi: 30s` |
 | Suara | tanpa voice-over, tanpa musik | `voiceover: <file>` · `musik: <file>` |
 | Judul/slug | dari `judul:` atau kalimat pertama | `judul: ...` |
@@ -79,7 +82,8 @@ Skrip boleh ditempel langsung di chat tanpa header. Format lengkapnya ada di `vi
   | Kalimat terakhir berupa ajakan | `cta` (`tombol` = frasa ajakan 2–5 kata dari skrip) |
   | Selain itu | `teks` |
 
-- **Petunjuk dalam kurung siku** dari pengguna: `[durasi: 5s]` → `dur: 5`; `[visual: angka]` → paksa tipe tersebut; `[tanpa sorotan]` → tanpa `*`. Petunjuk ini tidak ikut tampil di layar.
+- **Ekspresi tokoh** (style dengan tokoh): setiap adegan wajib punya `ekspresi`. Cara memilihnya ada di `video/karakter/tokoh-utama/KARAKTER.md` bagian "Memilih ekspresi per adegan". Kalimat seru pendek ("Hah?!", "Wah!") jadi tipe `reaksi`.
+- **Petunjuk dalam kurung siku** dari pengguna: `[durasi: 5s]` → `dur: 5`; `[visual: angka]` → paksa tipe tersebut; `[ekspresi: terkejut]` → paksa ekspresi; `[tanpa sorotan]` → tanpa `*`. Petunjuk ini tidak ikut tampil di layar.
 - **Sorotan:** pakai tanda `*...*` dari pengguna. Kalau tidak ada, pilih 1–2 kata kunci per adegan (kata benda atau angka intinya).
 - **Kata tetap utuh:** semua kata skrip muncul, dengan urutan yang sama. Yang boleh hanya memindahkan sebagian kata ke `label`, `judul` daftar, atau `tombol`, mengubah enumerasi menjadi `item`, dan menulis angka sebagai `angka` di samping kalimatnya.
 
@@ -95,6 +99,7 @@ Skrip boleh ditempel langsung di chat tanpa header. Format lengkapnya ada di `vi
 - [ ] Tidak ada teks terpotong atau terlalu dekat ke tepi. Pada 9:16 tidak ada teks di 250 px teratas dan 420 px terbawah (tertutup UI Reels/TikTok).
 - [ ] Isi dan urutan adegan sama dengan skrip; tidak ada kata yang hilang atau bertambah.
 - [ ] Sorotan 1–2 per adegan dan jatuh pada kata yang tepat.
+- [ ] Ekspresi tokoh cocok dengan nada kalimat, dan tidak ada ekspresi yang sama lebih dari 2 adegan berturut-turut.
 - [ ] Angka tampil dengan format Indonesia (koma desimal, titik ribuan, `Rp` tanpa spasi).
 - [ ] Tidak ada adegan kosong, dan tidak ada dua adegan berturut-turut yang tampak identik.
 

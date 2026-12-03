@@ -1,4 +1,4 @@
-# Neo Kinetic (default)
+# Neo Kinetic
 
 **Status:** siap pakai. `template.html` sudah teruji untuk 9:16, 16:9 dan 1:1.
 **Contoh hasil:** `video/proyek/contoh-lembur/`
