@@ -1,0 +1,214 @@
+<!doctype html>
+<!--
+  Style: Neo Kinetic. Template ini dipakai ulang apa adanya untuk setiap video.
+  Isi video ada di video.js (window.VIDEO) di folder yang sama dengan index.html.
+  Path aset relatif ../../ sehingga berlaku dari video/styles/<style>/ maupun video/proyek/<slug>/.
+-->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Neo Kinetic</title>
+<style>
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;src:url(../../assets/fonts/PlusJakartaSans-500.ttf)}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:800;src:url(../../assets/fonts/PlusJakartaSans-800.ttf)}
+:root{
+  --bg:#0B1120; --text:#F1F5F9; --muted:#94A3B8; --accent:#22D3EE; --accent2:#A3E635;
+  /* 9:16 (1080x1920). Zona aman: atas 260 & bawah 440 tertutup UI Reels/TikTok/Shorts */
+  --hero:128px; --head:100px; --body:62px; --label:38px;
+  --pad-x:96px; --pad-top:250px; --pad-bot:420px; --gap:44px;
+}
+.f169{ --hero:150px; --head:112px; --body:64px; --label:34px; --pad-x:180px; --pad-top:120px; --pad-bot:120px; --gap:40px; }
+.f11 { --hero:116px; --head:88px;  --body:54px; --label:30px; --pad-x:110px; --pad-top:120px; --pad-bot:120px; --gap:36px; }
+html,body{margin:0;background:var(--bg);overflow:hidden}
+body{font-family:"Plus Jakarta Sans",sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+#stage{position:relative;overflow:hidden;background:var(--bg)}
+.glow{position:absolute;width:1500px;height:1500px;margin:-750px 0 0 -750px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent) 0%,transparent 62%);opacity:.20}
+.glow.b{background:radial-gradient(circle,var(--accent2) 0%,transparent 62%);opacity:.10}
+.grid{position:absolute;inset:0;
+  background-image:linear-gradient(rgba(148,163,184,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(148,163,184,.07) 2px,transparent 2px);
+  background-size:96px 96px;-webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 72%)}
+.scene{position:absolute;left:var(--pad-x);right:var(--pad-x);top:var(--pad-top);bottom:var(--pad-bot);
+  display:flex;flex-direction:column;justify-content:center;gap:var(--gap);visibility:hidden}
+.label{font-size:var(--label);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.hero{font-size:var(--hero);font-weight:800;line-height:1.04;letter-spacing:-.03em}
+.head{font-size:var(--head);font-weight:800;line-height:1.08;letter-spacing:-.025em}
+.body{font-size:var(--body);font-weight:500;line-height:1.3;color:var(--muted)}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .12em;margin-bottom:-.12em}
+.wi{display:inline-block}
+.wi.hl{color:var(--accent)}
+.num + .head .wi.hl, .body .wi.hl{color:var(--accent2)}
+.bar{height:16px;width:38%;background:var(--accent);border-radius:8px;transform-origin:left center}
+.num{font-size:calc(var(--hero) * 2.4);font-weight:800;line-height:.95;letter-spacing:-.05em;color:var(--accent2);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:36px}
+.item{display:flex;align-items:center;gap:34px;font-size:var(--body);font-weight:800;line-height:1.2}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent)}
+.pill{align-self:flex-start;padding:28px 56px;border-radius:999px;background:var(--accent);color:var(--bg);
+  font-size:calc(var(--body) * .78);font-weight:800;line-height:1.15}
+</style>
+<script src="../../engine/node_modules/gsap/dist/gsap.min.js"></script>
+<script src="video.js"></script>
+</head>
+<body>
+<div id="stage"><div class="glow a"></div><div class="glow b"></div><div class="grid"></div></div>
+<script>
+(() => {
+const V = window.VIDEO;
+const FORMAT = { '9:16': [1080, 1920, ''], '16:9': [1920, 1080, 'f169'], '1:1': [1080, 1080, 'f11'] };
+const [W, H, cls] = FORMAT[V.format || '9:16'];
+const stage = document.getElementById('stage');
+window.SIZE = { w: W, h: H };
+document.body.className = cls;
+Object.assign(stage.style, { width: W + 'px', height: H + 'px' });
+
+// ---------- teks: "biasa *disorot* biasa\nbaris baru" -> span per kata (mask reveal) ----------
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const hitungKata = s => (s || '').replace(/\*/g, '').split(/\s+/).filter(Boolean).length;
+function kata(txt) {
+  let on = false; // sorotan boleh melintasi beberapa kata: "*tanpa ribet*."
+  return String(txt).split('\n').map(line => line.split(/\s+/).filter(Boolean).map(tok => {
+    const buka = tok.startsWith('*'), isi = buka ? tok.slice(1) : tok;
+    const hl = on || buka;
+    on = hl && !isi.includes('*');
+    return `<span class="w"><span class="wi${hl ? ' hl' : ''}">${esc(isi.replace(/\*/g, ''))}</span></span>`;
+  }).join(' ')).join('<br>');
+}
+const el = (tag, c, html) => { const e = document.createElement(tag); e.className = c; if (html != null) e.innerHTML = html; return e; };
+
+// ---------- durasi otomatis (detik); ~0.4 dtk per kata = kecepatan baca ±150 kata/menit ----------
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const DURASI = {
+  judul:  a => Math.max(2.6, 1.4 + 0.38 * hitungKata(a.label + ' ' + a.teks)),
+  teks:   a => clamp(1.2 + 0.40 * hitungKata(a.teks), 2.2, 7),
+  angka:  a => Math.max(3.0, 2.0 + 0.38 * hitungKata(a.teks)),
+  daftar: a => Math.max(3.0, 1.0 + 0.38 * hitungKata(a.judul) + a.item.reduce((s, x) => s + 0.55 + 0.38 * hitungKata(x), 0)),
+  cta:    a => Math.max(3.2, 1.8 + 0.40 * hitungKata(a.teks + ' ' + (a.tombol || ''))),
+};
+
+// ---------- pembangun adegan: kembalikan elemen + fungsi animasi masuk ----------
+const E = { in: 'power4.out', back: 'back.out(1.8)', expo: 'expo.out' };
+const BUILD = {
+  judul(a) {
+    const s = el('section', 'scene');
+    if (a.label) s.append(el('div', 'label', esc(a.label)));
+    s.append(el('div', 'hero', kata(a.teks)), el('div', 'bar'));
+    return { s, fit: '.hero', anim: (tl, t) => {
+      tl.from(s.querySelector('.label'), { y: 30, autoAlpha: 0, duration: .5, ease: 'power3.out' }, t)
+        .from(s.querySelectorAll('.hero .wi'), { yPercent: 115, duration: .8, stagger: .07, ease: E.in }, t + .15)
+        .from(s.querySelector('.bar'), { scaleX: 0, duration: .8, ease: E.expo }, t + .55);
+    } };
+  },
+  teks(a) {
+    const s = el('section', 'scene');
+    s.append(el('div', 'head', kata(a.teks)));
+    if (a.sub) s.append(el('div', 'body', kata(a.sub)));
+    return { s, fit: '.head', anim: (tl, t) => {
+      tl.from(s.querySelectorAll('.head .wi'), { yPercent: 115, duration: .7, stagger: .05, ease: E.in }, t)
+        .from(s.querySelectorAll('.body .wi'), { yPercent: 115, duration: .6, stagger: .03, ease: E.in }, t + .45);
+    } };
+  },
+  angka(a) {
+    const s = el('section', 'scene');
+    if (a.label) s.append(el('div', 'label', esc(a.label)));
+    const num = el('div', 'num');
+    s.append(num, el('div', 'head', kata(a.teks)));
+    const dec = a.desimal ?? (String(a.angka).split('.')[1] || '').length;
+    const fmt = new Intl.NumberFormat('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const tulis = v => { num.textContent = (a.awalan || '') + fmt.format(v) + (a.akhiran || ''); };
+    tulis(a.angka); // ukuran akhir untuk auto-fit
+    return { s, fit: '.num', anim: (tl, t) => {
+      const o = { v: 0 };
+      tl.from(s.querySelector('.label'), { y: 30, autoAlpha: 0, duration: .5 }, t)
+        .from(num, { scale: .6, autoAlpha: 0, duration: .6, ease: E.back, transformOrigin: 'left center' }, t + .1)
+        .to(o, { v: a.angka, duration: 1.2, ease: 'power2.out', onUpdate: () => tulis(o.v), onStart: () => tulis(0) }, t + .1)
+        .from(s.querySelectorAll('.head .wi'), { yPercent: 115, duration: .6, stagger: .04, ease: E.in }, t + .7);
+    } };
+  },
+  daftar(a) {
+    const s = el('section', 'scene');
+    if (a.judul) s.append(el('div', 'head', kata(a.judul)));
+    const list = el('div', 'list');
+    a.item.forEach(x => { const it = el('div', 'item'); it.append(el('div', 'dot'), el('div', '', esc(x.replace(/\*/g, '')))); list.append(it); });
+    s.append(list);
+    return { s, fit: '.list', anim: (tl, t, d) => {
+      tl.from(s.querySelectorAll('.head .wi'), { yPercent: 115, duration: .6, stagger: .05, ease: E.in }, t);
+      const gap = Math.min(.9, (d * .55) / a.item.length);
+      s.querySelectorAll('.item').forEach((it, i) => {
+        const at = t + .5 + i * gap;
+        tl.from(it.children[0], { scale: 0, duration: .45, ease: E.back }, at)
+          .from(it.children[1], { x: -40, autoAlpha: 0, duration: .5, ease: 'power3.out' }, at + .05);
+      });
+    } };
+  },
+  cta(a) {
+    const s = el('section', 'scene');
+    s.append(el('div', 'hero', kata(a.teks)));
+    if (a.tombol) s.append(el('div', 'pill', esc(a.tombol)));
+    return { s, fit: '.hero', anim: (tl, t) => {
+      tl.from(s.querySelectorAll('.hero .wi'), { yPercent: 115, duration: .8, stagger: .06, ease: E.in }, t);
+      const p = s.querySelector('.pill');
+      if (p) tl.from(p, { scale: .5, autoAlpha: 0, duration: .6, ease: E.back, transformOrigin: 'left center' }, t + .6)
+               .to(p, { scale: 1.05, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut', transformOrigin: 'left center' }, t + 1.6);
+    } };
+  },
+};
+
+// ---------- auto-fit: kecilkan teks utama sampai muat di zona aman (min 55%) ----------
+const errors = [];
+function fit(s, sel, no) {
+  const t = s.querySelector(sel), base = parseFloat(getComputedStyle(t).fontSize);
+  const over = () => s.scrollHeight > s.clientHeight + 1 || [...s.querySelectorAll('.w,.num,.item,.pill')].some(e => e.offsetWidth > s.clientWidth + 1);
+  let f = base;
+  while (over() && f > base * .55) { f *= .94; t.style.fontSize = f + 'px'; }
+  if (over()) errors.push(`adegan ${no}: teks tidak muat walau sudah dikecilkan, pecah jadi 2 adegan`);
+}
+
+function build() {
+  const tl = gsap.timeline({ paused: true });
+  const PLAN = [];
+  let t = 0;
+  const raw = V.adegan.map(a => +(a.dur || DURASI[a.tipe](a)));
+  const total0 = raw.reduce((x, y) => x + y, 0);
+  // Skala semua durasi: mode voice-over -> panjang VO + 0.6 dtk; atau VIDEO.target (detik) bila diminta
+  const target = window.VO_DUR ? window.VO_DUR + .6 : +V.target || 0;
+  const k = target ? target / total0 : 1;
+  if (!window.VO_DUR && k < .7) errors.push(`target ${V.target} dtk terlalu pendek: teks butuh ±${Math.ceil(total0 * .7)} dtk agar terbaca. Kurangi teks atau naikkan target`);
+  V.adegan.forEach((a, i) => {
+    if (!BUILD[a.tipe]) { errors.push(`adegan ${i + 1}: tipe "${a.tipe}" tidak dikenal`); return; }
+    const d = raw[i] * k, sc = BUILD[a.tipe](a);
+    stage.append(sc.s);
+    fit(sc.s, sc.fit, i + 1);
+    tl.set(sc.s, { visibility: 'visible' }, t);
+    sc.anim(tl, t, d);
+    tl.fromTo(sc.s, { scale: 1 }, { scale: 1.03, duration: d, ease: 'none', transformOrigin: '50% 50%' }, t);
+    tl.to(sc.s, { y: -60, autoAlpha: 0, duration: .35, ease: 'power2.in' }, t + d - .35);
+    PLAN.push({ no: i + 1, tipe: a.tipe, mulai: t, durasi: d,
+      kata: hitungKata([a.label, a.teks, a.sub, a.judul, ...(a.item || []), a.tombol].filter(Boolean).join(' ')),
+      teks: String(a.teks || a.judul || '').replace(/\*/g, '').replace(/\n/g, ' ') });
+    t += d;
+  });
+  // latar bergerak pelan sepanjang video
+  tl.fromTo('.glow.a', { left: W * .15, top: H * .2 }, { left: W * .85, top: H * .65, duration: t, ease: 'sine.inOut' }, 0)
+    .fromTo('.glow.b', { left: W * .9, top: H * .9 }, { left: W * .2, top: H * .35, duration: t, ease: 'sine.inOut' }, 0)
+    .fromTo('.grid', { backgroundPosition: '0px 0px' }, { backgroundPosition: '0px 192px', duration: t, ease: 'none' }, 0);
+  window.DUR = t;
+  window.PLAN = PLAN;
+  window.seek = x => { tl.seek(x, false); };   // JANGAN return timeline: Playwright macet menserialisasinya
+  tl.seek(0, false);
+}
+
+const FAMILY = 'Plus Jakarta Sans';
+window.CHECK = () => {
+  const faces = [...document.fonts].filter(f => f.family.replace(/"/g, '') === FAMILY);
+  if (!faces.length || faces.some(f => f.status !== 'loaded')) errors.push(`font ${FAMILY} gagal dimuat, jalankan: bash video/engine/setup.sh`);
+  if (!(window.DUR > 0)) errors.push('durasi 0: VIDEO.adegan kosong?');
+  return errors;
+};
+Promise.all([document.fonts.load(`500 40px "${FAMILY}"`), document.fonts.load(`800 40px "${FAMILY}"`)])
+  .catch(() => {})
+  .then(() => { build(); window.READY = true; });
+})();
+</script>
+</body>
+</html>
